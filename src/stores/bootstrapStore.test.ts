@@ -52,12 +52,6 @@ vi.mock('@/stores/userStore', () => ({
 
 const mockIsAuthInitialized = ref(false)
 const mockIsAuthAuthenticated = ref(false)
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: vi.fn(() => ({
-    isInitialized: mockIsAuthInitialized,
-    isAuthenticated: mockIsAuthAuthenticated
-  }))
-}))
 
 const mockDistributionTypes = vi.hoisted(() => ({
   isCloud: false

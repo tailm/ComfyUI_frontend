@@ -12,13 +12,6 @@ async function flushPromises() {
 const mockIsInitialized = ref(false)
 const mockCurrentUser = ref<object | null>(null)
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: () => ({
-    isInitialized: mockIsInitialized,
-    currentUser: mockCurrentUser
-  })
-}))
-
 const mockRefreshRemoteConfig = vi.fn()
 vi.mock('@/platform/remoteConfig/refreshRemoteConfig', () => ({
   refreshRemoteConfig: (options: unknown) => mockRefreshRemoteConfig(options)

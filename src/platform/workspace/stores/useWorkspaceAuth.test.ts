@@ -12,13 +12,6 @@ const mockGetIdToken = vi.fn()
 const mockNotifyTokenRefreshed = vi.fn()
 const mockToastAdd = vi.fn()
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: () => ({
-    getIdToken: mockGetIdToken,
-    notifyTokenRefreshed: mockNotifyTokenRefreshed
-  })
-}))
-
 vi.mock('@/platform/updates/common/toastStore', () => ({
   useToastStore: () => ({
     add: mockToastAdd

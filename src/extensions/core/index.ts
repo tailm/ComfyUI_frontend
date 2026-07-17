@@ -32,15 +32,8 @@ import './uploadImage'
 import './webcamCapture'
 import './widgetInputs'
 
-// Cloud-only extensions - tree-shaken in OSS builds
-if (isCloud) {
-  await import('./cloudRemoteConfig')
-  await import('./cloudBadges')
-  await import('./cloudSessionCookie')
-}
-
-// Feedback button for cloud and nightly builds
-if (isCloud || isNightly) {
+// Feedback button for nightly builds
+if (isNightly) {
   await import('./cloudFeedbackTopbarButton')
 }
 

@@ -1,7 +1,7 @@
 import { computed, watch } from 'vue'
 import { createSharedComposable } from '@vueuse/core'
 
-import { useCurrentUser } from '@/composables/auth/useCurrentUser'
+import { useUserStore } from '@/stores/userStore'
 import { useBillingContext } from '@/composables/billing/useBillingContext'
 
 import type { WorkspaceRole, WorkspaceType } from '../api/workspaceApi'
@@ -161,7 +161,7 @@ function isOriginalOwnerByEmail(
  */
 function useWorkspaceUIInternal() {
   const store = useTeamWorkspaceStore()
-  const { userEmail } = useCurrentUser()
+  const userStore = useUserStore()
   const { isActiveSubscription, subscription } = useBillingContext()
 
   const isInPersonalWorkspace = computed(() => store.isInPersonalWorkspace)
@@ -206,7 +206,7 @@ function useWorkspaceUIInternal() {
   // are single-member, so the user is always their own original owner.
   const isOriginalOwner = computed(() => {
     if (isInPersonalWorkspace.value) return true
-    const email = userEmail.value?.toLowerCase()
+    const email = userStore.currentUserId?.toLowerCase()
     return !!email && isOriginalOwnerByEmail(members.value, email)
   })
 

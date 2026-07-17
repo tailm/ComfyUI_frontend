@@ -1,7 +1,6 @@
 <!-- A message that displays the current user -->
 <template>
   <Message
-    v-if="userStore.isMultiUserServer"
     severity="info"
     icon="pi pi-user"
     pt:text="w-full"

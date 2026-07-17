@@ -10,8 +10,6 @@ import {
 } from '@/platform/workspace/workspaceConstants'
 import { useToastStore } from '@/platform/updates/common/toastStore'
 import { api } from '@/scripts/api'
-import { useAuthStore } from '@/stores/authStore'
-import type { AuthHeader } from '@/types/authTypes'
 import type { WorkspaceWithRole } from '@/platform/workspace/workspaceTypes'
 import { useFeatureFlags } from '@/composables/useFeatureFlags'
 
@@ -294,13 +292,11 @@ export const useWorkspaceAuthStore = defineStore('workspaceAuth', () => {
    * each other's gates.
    */
   async function requestToken(workspaceId?: string): Promise<MintedToken> {
-    const firebaseToken = await useAuthStore().getIdToken()
-    if (!firebaseToken) {
-      throw new WorkspaceAuthError(
-        t('workspaceAuth.errors.notAuthenticated'),
-        'NOT_AUTHENTICATED'
-      )
-    }
+    // Cloud auth removed - local auth doesn't use Firebase tokens
+    throw new WorkspaceAuthError(
+      t('workspaceAuth.errors.notAuthenticated'),
+      'NOT_AUTHENTICATED'
+    )
 
     const response = await fetch(api.apiURL('/auth/token'), {
       method: 'POST',
@@ -574,7 +570,7 @@ export const useWorkspaceAuthStore = defineStore('workspaceAuth', () => {
       // mint and workspace switches do not. A stale (discarded) re-mint does not
       // rotate either.
       if (minted) {
-        useAuthStore().notifyTokenRefreshed()
+        // Cloud auth removed - no token refresh notification needed
       }
     } catch (err) {
       // Guard the toast on a live token so concurrent permanent failures across
@@ -635,7 +631,7 @@ export const useWorkspaceAuthStore = defineStore('workspaceAuth', () => {
     }
   }
 
-  function getWorkspaceAuthHeader(): AuthHeader | null {
+  function getWorkspaceAuthHeader(): Record<string, string> | null {
     if (!workspaceToken.value) {
       return null
     }

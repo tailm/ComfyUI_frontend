@@ -6,18 +6,15 @@ import {
   useEventListener
 } from '@vueuse/core'
 
-import { useCurrentUser } from '@/composables/auth/useCurrentUser'
-import { useAuthActions } from '@/composables/auth/useAuthActions'
 import { useErrorHandling } from '@/composables/useErrorHandling'
 import { useFeatureFlags } from '@/composables/useFeatureFlags'
 import { getComfyApiBaseUrl, getComfyPlatformBaseUrl } from '@/config/comfyApi'
 import { t } from '@/i18n'
-import { fetchWithUnifiedRemint } from '@/platform/auth/unified/remintRetry'
 import { isCloud } from '@/platform/distribution/types'
 import { useTelemetry } from '@/platform/telemetry'
 import type { SubscriptionDialogOptions } from '@/platform/cloud/subscription/composables/useSubscriptionDialog'
 import type { CheckoutAttributionMetadata } from '@/platform/telemetry/types'
-import { AuthStoreError, useAuthStore } from '@/stores/authStore'
+import { useUserStore } from '@/stores/userStore'
 import { useDialogService } from '@/services/dialogService'
 import { TIER_TO_KEY } from '@/platform/cloud/subscription/constants/tierPricing'
 import type { operations } from '@/types/comfyRegistryTypes'
@@ -45,21 +42,19 @@ function useSubscriptionInternal() {
   const subscriptionStatus = ref<CloudSubscriptionStatusResponse | null>(null)
   const telemetry = useTelemetry()
   const isInitialized = ref(false)
+  const userStore = useUserStore()
 
   const isSubscribedOrIsNotCloud = computed(() => {
     if (!isCloud || !window.__CONFIG__?.subscription_required) return true
 
     return subscriptionStatus.value?.is_active ?? false
   })
-  const { reportError, accessBillingPortal } = useAuthActions()
   const { showSubscriptionRequiredDialog } = useDialogService()
 
-  const authStore = useAuthStore()
-  const { getAuthHeader } = authStore
   const { flags } = useFeatureFlags()
-  const { wrapWithErrorHandlingAsync } = useErrorHandling()
+  const { wrapWithErrorHandlingAsync, reportError } = useErrorHandling()
 
-  const { isLoggedIn } = useCurrentUser()
+  const isLoggedIn = computed(() => !!userStore.currentUserId)
 
   const isCancelled = computed(() => {
     return !!subscriptionStatus.value?.end_date
@@ -183,20 +178,14 @@ function useSubscriptionInternal() {
     }
 
     telemetry?.trackMonthlySubscriptionSucceeded({
-      ...(authStore.userId ? { user_id: authStore.userId } : {}),
+      ...(userStore.currentUserId ? { user_id: userStore.currentUserId } : {}),
       ...metadata
     })
     stopPendingCheckoutRecovery()
   }
 
   const buildAuthHeaders = async (): Promise<Record<string, string>> => {
-    const authHeader = await getAuthHeader()
-    if (!authHeader) {
-      throw new AuthStoreError(t('toastMessages.userNotAuthenticated'))
-    }
-
     return {
-      ...authHeader,
       'Content-Type': 'application/json'
     }
   }
@@ -258,12 +247,7 @@ function useSubscriptionInternal() {
     })
 
   const manageSubscription = async () => {
-    const didOpenPortal = await accessBillingPortal()
-    if (!didOpenPortal) {
-      return
-    }
-
-    startCancellationWatcher()
+    console.warn('Billing portal not available - cloud auth removed')
   }
 
   const requireActiveSubscription = async (): Promise<void> => {
@@ -283,7 +267,7 @@ function useSubscriptionInternal() {
   }
 
   const handleInvoiceHistory = async () => {
-    await accessBillingPortal()
+    console.warn('Invoice history not available - cloud auth removed')
   }
 
   const recoverPendingSubscriptionCheckout = async (
@@ -320,17 +304,16 @@ function useSubscriptionInternal() {
   async function fetchSubscriptionStatus(): Promise<CloudSubscriptionStatusResponse | null> {
     const headers = await buildAuthHeaders()
 
-    const response = await fetchWithUnifiedRemint(
+    const response = await fetch(
       buildApiUrl('/customers/cloud-subscription-status'),
       {
         headers
-      },
-      isCloud && flags.unifiedCloudAuthEnabled
+      }
     )
 
     if (!response.ok) {
       const errorData = await response.json()
-      throw new AuthStoreError(
+      throw new Error(
         t('toastMessages.failedToFetchSubscription', {
           error: errorData.message
         })
@@ -375,12 +358,8 @@ function useSubscriptionInternal() {
   })
 
   watch(
-    () => [authStore.isInitialized, isLoggedIn.value] as const,
-    async ([authInitialized, loggedIn]) => {
-      if (!authInitialized) {
-        return
-      }
-
+    () => isLoggedIn.value,
+    async (loggedIn) => {
       if (loggedIn && isCloud) {
         try {
           if (hasPendingSubscriptionCheckoutAttempt()) {
@@ -389,8 +368,6 @@ function useSubscriptionInternal() {
             await fetchSubscriptionStatus()
           }
         } catch (error) {
-          // Network errors are expected during navigation/component unmount
-          // and when offline - log for debugging but don't surface to user
           console.error('Failed to fetch subscription status:', error)
         } finally {
           isInitialized.value = true
@@ -411,19 +388,18 @@ function useSubscriptionInternal() {
       const headers = await buildAuthHeaders()
       const checkoutAttribution = await getCheckoutAttributionForCloud()
 
-      const response = await fetchWithUnifiedRemint(
+      const response = await fetch(
         buildApiUrl('/customers/cloud-subscription-checkout'),
         {
           method: 'POST',
           headers,
           body: JSON.stringify(checkoutAttribution)
-        },
-        isCloud && flags.unifiedCloudAuthEnabled
+        }
       )
 
       if (!response.ok) {
         const errorData = await response.json()
-        throw new AuthStoreError(
+        throw new Error(
           t('toastMessages.failedToInitiateSubscription', {
             error: errorData.message
           })

@@ -1,11 +1,9 @@
 import { until, useAsyncState } from '@vueuse/core'
 import { defineStore, storeToRefs } from 'pinia'
 
-import { isCloud } from '@/platform/distribution/types'
 import { useSettingStore } from '@/platform/settings/settingStore'
 import { useWorkflowStore } from '@/platform/workflow/management/stores/workflowStore'
 import { api } from '@/scripts/api'
-import { useAuthStore } from '@/stores/authStore'
 import { useUserStore } from '@/stores/userStore'
 
 export const useBootstrapStore = defineStore('bootstrap', () => {
@@ -36,12 +34,6 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   }
 
   async function startStoreBootstrap() {
-    if (isCloud) {
-      const { isInitialized, isAuthenticated } = storeToRefs(useAuthStore())
-      await until(isInitialized).toBe(true)
-      await until(isAuthenticated).toBe(true)
-    }
-
     const userStore = useUserStore()
     await userStore.initialize()
 

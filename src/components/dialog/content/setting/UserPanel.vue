@@ -5,7 +5,7 @@
       <Divider class="mb-3" />
 
       <!-- Normal User Panel -->
-      <div v-if="isLoggedIn" class="flex flex-col gap-2">
+      <div class="flex flex-col gap-2">
         <UserAvatar
           v-if="userPhotoUrl"
           :photo-url="userPhotoUrl"
@@ -79,7 +79,7 @@
       </div>
 
       <!-- Login Section -->
-      <div v-else class="flex flex-col gap-4">
+      <div class="flex flex-col gap-4">
         <p class="text-smoke-600">
           {{ $t('auth.login.title') }}
         </p>
@@ -99,26 +99,35 @@
 </template>
 
 <script setup lang="ts">
+import { computed, ref } from 'vue'
 import Divider from 'primevue/divider'
 import ProgressSpinner from 'primevue/progressspinner'
 
 import UserAvatar from '@/components/common/UserAvatar.vue'
 import Button from '@/components/ui/button/Button.vue'
-import { useCurrentUser } from '@/composables/auth/useCurrentUser'
-import { useDialogService } from '@/services/dialogService'
+import { useUserStore } from '@/stores/userStore'
+import { useRouter } from 'vue-router'
 
-const dialogService = useDialogService()
-const {
-  loading,
-  isLoggedIn,
-  isApiKeyLogin,
-  isEmailProvider,
-  userDisplayName,
-  userEmail,
-  userPhotoUrl,
-  providerName,
-  providerIcon,
-  handleSignOut,
-  handleSignIn
-} = useCurrentUser()
+const userStore = useUserStore()
+const router = useRouter()
+
+const loading = ref(false)
+const isLoggedIn = computed(() => !!userStore.currentUserId)
+const isApiKeyLogin = ref(false)
+const isEmailProvider = ref(true)
+const userDisplayName = computed(() => userStore.currentUserId ?? '')
+const userEmail = computed(() => '')
+const userPhotoUrl = ref<string | null>(null)
+const providerName = ref('Local')
+const providerIcon = ref('pi pi-key')
+
+async function handleSignOut() {
+  await fetch('/api/logout', { method: 'POST' })
+  userStore.$reset()
+  router.push('/#/login')
+}
+
+function handleSignIn() {
+  router.push('/#/login')
+}
 </script>

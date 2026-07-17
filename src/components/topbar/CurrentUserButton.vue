@@ -2,7 +2,6 @@
 <template>
   <div>
     <Button
-      v-if="isLoggedIn"
       class="p-1 hover:bg-transparent"
       variant="muted-textonly"
       :aria-label="$t('g.currentUser')"

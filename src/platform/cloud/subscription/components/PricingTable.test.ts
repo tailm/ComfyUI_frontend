@@ -111,15 +111,6 @@ vi.mock('@/composables/useErrorHandling', () => ({
   })
 }))
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: () =>
-    reactive({
-      getAuthHeader: mockGetAuthHeader,
-      userId: computed(() => mockUserId.value)
-    }),
-  AuthStoreError: class extends Error {}
-}))
-
 vi.mock('@/platform/telemetry', () => ({
   useTelemetry: () => ({
     trackBeginCheckout: mockTrackBeginCheckout

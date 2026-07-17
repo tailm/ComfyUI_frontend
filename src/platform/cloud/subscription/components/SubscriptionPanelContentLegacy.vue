@@ -117,7 +117,6 @@ import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import Button from '@/components/ui/button/Button.vue'
-import { useAuthActions } from '@/composables/auth/useAuthActions'
 import CreditsTile from '@/platform/cloud/subscription/components/CreditsTile.vue'
 import SubscribeButton from '@/platform/cloud/subscription/components/SubscribeButton.vue'
 import { useSubscription } from '@/platform/cloud/subscription/composables/useSubscription'
@@ -132,7 +131,8 @@ import {
 import type { TierBenefit } from '@/platform/cloud/subscription/utils/tierBenefits'
 import { getCommonTierBenefits } from '@/platform/cloud/subscription/utils/tierBenefits'
 
-const authActions = useAuthActions()
+// Cloud auth removed - billing portal access not available
+const authActions = { accessBillingPortal: async () => { console.warn('Billing portal not available - cloud auth removed') } }
 const { t, n } = useI18n()
 
 const {

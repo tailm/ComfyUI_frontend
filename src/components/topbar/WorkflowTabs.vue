@@ -95,11 +95,7 @@
       >
         <i class="icon-[lucide--message-square-text]" />
       </Button>
-      <CurrentUserButton v-if="showCurrentUser" compact class="shrink-0 p-1" />
-      <LoginButton
-        v-else-if="flags.showSignInButton ?? isDesktop"
-        class="p-1"
-      />
+      <CurrentUserButton compact class="shrink-0 p-1" />
     </div>
     <div v-if="isDesktop" class="window-actions-spacer app-drag shrink-0" />
   </div>
@@ -112,10 +108,9 @@ import SelectButton from 'primevue/selectbutton'
 import { computed, nextTick, onUpdated, ref, watch } from 'vue'
 import type { WatchStopHandle } from 'vue'
 import CurrentUserButton from '@/components/topbar/CurrentUserButton.vue'
-import LoginButton from '@/components/topbar/LoginButton.vue'
 import WorkflowTab from '@/components/topbar/WorkflowTab.vue'
 import Button from '@/components/ui/button/Button.vue'
-import { useCurrentUser } from '@/composables/auth/useCurrentUser'
+import { useUserStore } from '@/stores/userStore'
 import { useFeatureFlags } from '@/composables/useFeatureFlags'
 import { useWorkflowStatusDismissal } from '@/composables/useWorkflowStatusDismissal'
 import { useOverflowObserver } from '@/composables/element/useOverflowObserver'
@@ -145,7 +140,8 @@ const workspaceStore = useWorkspaceStore()
 const workflowStore = useWorkflowStore()
 const workflowService = useWorkflowService()
 const commandStore = useCommandStore()
-const { isLoggedIn } = useCurrentUser()
+const userStore = useUserStore()
+const isLoggedIn = computed(() => !!userStore.currentUserId)
 
 // Dismiss a tab's terminal status badge once it has been viewed
 useWorkflowStatusDismissal()

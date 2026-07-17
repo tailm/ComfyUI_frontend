@@ -2,7 +2,7 @@ import { computed, defineAsyncComponent, onMounted, ref } from 'vue'
 import type { Component } from 'vue'
 import { useI18n } from 'vue-i18n'
 
-import { useCurrentUser } from '@/composables/auth/useCurrentUser'
+import { useUserStore } from '@/stores/userStore'
 import { useBillingContext } from '@/composables/billing/useBillingContext'
 import { useFeatureFlags } from '@/composables/useFeatureFlags'
 import { useVueFeatureFlags } from '@/composables/useVueFeatureFlags'
@@ -47,7 +47,8 @@ export function useSettingUI(
   scrollToSettingId?: string
 ) {
   const { t } = useI18n()
-  const { isLoggedIn } = useCurrentUser()
+  const userStore = useUserStore()
+  const isLoggedIn = computed(() => !!userStore.currentUserId)
   const settingStore = useSettingStore()
   const activeCategory = ref<SettingTreeNode | null>(null)
 
@@ -126,16 +127,7 @@ export function useSettingUI(
     )
   }
 
-  const creditsPanel: SettingPanelItem = {
-    node: {
-      key: 'credits',
-      label: 'Credits',
-      children: []
-    },
-    component: defineAsyncComponent(
-      () => import('@/components/dialog/content/setting/CreditsPanel.vue')
-    )
-  }
+  const creditsPanel: SettingPanelItem | null = null
 
   const subscriptionPanel: SettingPanelItem | null =
     !isCloud || !window.__CONFIG__?.subscription_required

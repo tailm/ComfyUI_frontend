@@ -229,6 +229,18 @@ const extraMenuItems = computed(() => [
     label: t('menu.manageExtensions'),
     icon: 'icon-[comfy--extensions-blocks]',
     command: showManageExtensions
+  },
+  { separator: true },
+  {
+    key: 'sign-out',
+    label: t('auth.signOut.signOut'),
+    icon: 'pi pi-sign-out',
+    command: async () => {
+      await fetch('/api/logout', { method: 'POST' })
+      delete localStorage['Comfy.userId']
+      delete localStorage['Comfy.userName']
+      window.location.hash = '#/login'
+    }
   }
 ])
 

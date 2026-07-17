@@ -62,7 +62,7 @@ export const useAppModeStore = defineStore('appMode', () => {
     // Nodes are not reactive, so trigger recomputation when workflow changes
     void workflowStore.activeWorkflow
     void mode.value
-    return !!app.rootGraph?.nodes?.length
+    return app.isGraphReady && !!app.rootGraph?.nodes?.length
   })
 
   function pruneLinearData(data: Partial<LinearData> | undefined): {
@@ -181,10 +181,20 @@ export const useAppModeStore = defineStore('appMode', () => {
     loadSelections(source)
   }
 
-  useEventListener(
-    () => app.rootGraph?.events,
-    'configured',
-    resetSelectedToWorkflow
+  // Defer event listener until graph is initialized to avoid
+  // "ComfyApp graph accessed before initialization" error.
+  const stopGraphWatch = watch(
+    () => app.isGraphReady,
+    (ready) => {
+      if (!ready) return
+      stopGraphWatch()
+      useEventListener(
+        () => app.rootGraph?.events,
+        'configured',
+        resetSelectedToWorkflow
+      )
+    },
+    { immediate: true }
   )
 
   watch(

@@ -6,27 +6,15 @@ type MockApiKeyUser = {
   email?: string
 } | null
 
-type MockAuthUser = {
-  uid: string
-  email?: string | null
-} | null
-
 const {
   mockCaptureCheckoutAttributionFromSearch,
-  mockUseApiKeyAuthStore,
-  mockUseAuthStore,
-  mockApiKeyAuthStore,
-  mockAuthStore
+  mockUseApiKeyAuthStore
 } = vi.hoisted(() => ({
   mockCaptureCheckoutAttributionFromSearch: vi.fn(),
   mockUseApiKeyAuthStore: vi.fn(),
-  mockUseAuthStore: vi.fn(),
   mockApiKeyAuthStore: {
     isAuthenticated: false,
     currentUser: null as MockApiKeyUser
-  },
-  mockAuthStore: {
-    currentUser: null as MockAuthUser
   }
 }))
 
@@ -36,10 +24,6 @@ vi.mock('@/platform/telemetry/utils/checkoutAttribution', () => ({
 
 vi.mock('@/stores/apiKeyAuthStore', () => ({
   useApiKeyAuthStore: mockUseApiKeyAuthStore
-}))
-
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: mockUseAuthStore
 }))
 
 import { ImpactTelemetryProvider } from './ImpactTelemetryProvider'
@@ -64,14 +48,11 @@ describe('ImpactTelemetryProvider', () => {
   beforeEach(() => {
     mockCaptureCheckoutAttributionFromSearch.mockReset()
     mockUseApiKeyAuthStore.mockReset()
-    mockUseAuthStore.mockReset()
     mockApiKeyAuthStore.isAuthenticated = false
     mockApiKeyAuthStore.currentUser = null
-    mockAuthStore.currentUser = null
     vi.restoreAllMocks()
     vi.unstubAllGlobals()
     mockUseApiKeyAuthStore.mockReturnValue(mockApiKeyAuthStore)
-    mockUseAuthStore.mockReturnValue(mockAuthStore)
 
     const queueFn: NonNullable<Window['ire']> = (...args: unknown[]) => {
       ;(queueFn.a ??= []).push(args)
@@ -93,10 +74,6 @@ describe('ImpactTelemetryProvider', () => {
   })
 
   it('captures attribution and invokes identify with hashed email', async () => {
-    mockAuthStore.currentUser = {
-      uid: 'user-123',
-      email: ' User@Example.com '
-    }
     vi.stubGlobal('crypto', {
       subtle: {
         digest: vi.fn(
@@ -153,10 +130,6 @@ describe('ImpactTelemetryProvider', () => {
   })
 
   it('invokes identify on each page view even with identical identity payloads', async () => {
-    mockAuthStore.currentUser = {
-      uid: 'user-123',
-      email: 'user@example.com'
-    }
     vi.stubGlobal('crypto', {
       subtle: {
         digest: vi.fn(async () => new Uint8Array([16, 32, 48]).buffer)
@@ -188,10 +161,6 @@ describe('ImpactTelemetryProvider', () => {
     mockApiKeyAuthStore.currentUser = {
       id: 'api-key-user-123',
       email: 'apikey@example.com'
-    }
-    mockAuthStore.currentUser = {
-      uid: 'firebase-user-123',
-      email: 'firebase@example.com'
     }
     vi.stubGlobal('crypto', {
       subtle: {
@@ -228,7 +197,6 @@ describe('ImpactTelemetryProvider', () => {
       id: 'api-key-user-123',
       email: 'apikey@example.com'
     }
-    mockAuthStore.currentUser = null
     vi.stubGlobal('crypto', {
       subtle: {
         digest: vi.fn(

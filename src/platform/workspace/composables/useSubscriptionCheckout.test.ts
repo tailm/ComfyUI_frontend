@@ -133,10 +133,6 @@ vi.mock('@/platform/telemetry', () => ({
   })
 }))
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: () => reactive({ userId: computed(() => mockUserId.value) })
-}))
-
 vi.mock('vue-i18n', async (importOriginal) => {
   const actual = await importOriginal()
   return {

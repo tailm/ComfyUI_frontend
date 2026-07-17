@@ -140,19 +140,6 @@ vi.mock('@/services/dialogService', () => ({
   }))
 }))
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: vi.fn(() => ({
-    getAuthHeader: mockGetAuthHeader,
-    get isInitialized() {
-      return mockAuthStoreInitialized.value
-    },
-    get userId() {
-      return mockUserId.value
-    }
-  })),
-  AuthStoreError: class extends Error {}
-}))
-
 // Mock fetch
 global.fetch = vi.fn()
 

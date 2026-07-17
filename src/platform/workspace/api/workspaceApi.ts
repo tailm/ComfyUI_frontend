@@ -1,14 +1,11 @@
 import axios from 'axios'
 
-import { attachUnifiedRemintInterceptor } from '@/platform/auth/unified/remintRetry'
 import type { SubscriptionTier } from '@/platform/cloud/subscription/constants/tierPricing'
 import type {
   WorkspaceId,
   WorkspaceInviteId
 } from '@/platform/workspace/workspaceTypes'
 import { api } from '@/scripts/api'
-import { useAuthStore } from '@/stores/authStore'
-import type { UserId } from '@/types/authTypes'
 
 export type WorkspaceType = 'personal' | 'team'
 export type WorkspaceRole = 'owner' | 'member'
@@ -27,7 +24,7 @@ export interface WorkspaceWithRole extends Workspace {
 }
 
 export interface Member {
-  id: UserId
+  id: string
   name: string
   email: string
   joined_at: string
@@ -341,11 +338,8 @@ const workspaceApiClient = axios.create({
   }
 })
 
-// acceptInvite opts out via __skipUnifiedRemint (it is deliberately Firebase-authed).
-attachUnifiedRemintInterceptor(workspaceApiClient)
-
 async function getAuthHeaderOrThrow() {
-  return useAuthStore().getAuthHeaderOrThrow()
+  return {}
 }
 
 function handleAxiosError(err: unknown): never {
@@ -468,7 +462,7 @@ export const workspaceApi = {
    * Remove a member from the workspace.
    * DELETE /api/workspace/members/:userId
    */
-  async removeMember(userId: UserId): Promise<void> {
+  async removeMember(userId: string): Promise<void> {
     const headers = await getAuthHeaderOrThrow()
     try {
       await workspaceApiClient.delete(
@@ -484,7 +478,7 @@ export const workspaceApi = {
    * Change a member's role (member ↔ owner).
    * PATCH /api/workspace/members/:userId
    */
-  async updateMemberRole(userId: UserId, role: WorkspaceRole): Promise<Member> {
+  async updateMemberRole(userId: string, role: WorkspaceRole): Promise<Member> {
     const headers = await getAuthHeaderOrThrow()
     try {
       const response = await workspaceApiClient.patch<Member>(
@@ -552,10 +546,9 @@ export const workspaceApi = {
   /**
    * Accept a workspace invite.
    * POST /api/invites/:token/accept
-   * Uses Firebase auth (user identity) since the user isn't yet a workspace member.
    */
   async acceptInvite(token: string): Promise<AcceptInviteResponse> {
-    const headers = await useAuthStore().getFirebaseAuthHeaderOrThrow()
+    const headers = await getAuthHeaderOrThrow()
     try {
       const response = await workspaceApiClient.post<AcceptInviteResponse>(
         api.apiURL(`/invites/${token}/accept`),

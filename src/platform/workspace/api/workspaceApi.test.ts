@@ -40,13 +40,6 @@ vi.mock('@/scripts/api', () => ({
   }
 }))
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: () => ({
-    getAuthHeaderOrThrow: mockGetAuthHeaderOrThrow,
-    getFirebaseAuthHeaderOrThrow: mockGetFirebaseAuthHeaderOrThrow
-  })
-}))
-
 import { workspaceApi } from './workspaceApi'
 
 const AUTH_HEADER = { Authorization: 'Bearer test-token' }

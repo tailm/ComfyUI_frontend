@@ -101,7 +101,7 @@ class ManageTemplates extends ComfyDialog {
       try {
         templates = await res.json()
       } catch (error) {}
-    } else if (res.status !== 404) {
+    } else if (res.status !== 404 && res.status !== 401) {
       console.error(res.status + ' ' + res.statusText)
     }
     return templates ?? []

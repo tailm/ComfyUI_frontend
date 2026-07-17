@@ -1,7 +1,7 @@
 import { ref } from 'vue'
 
-import { useCurrentUser } from '@/composables/auth/useCurrentUser'
 import { useErrorHandling } from '@/composables/useErrorHandling'
+import { useUserStore } from '@/stores/userStore'
 import { useComfyHubService } from '@/platform/workflow/sharing/services/comfyHubService'
 import { WORKSPACE_STORAGE_KEYS } from '@/platform/workspace/workspaceConstants'
 import type { ComfyHubProfile } from '@/schemas/apiSchema'
@@ -44,7 +44,7 @@ function getCurrentWorkspaceId(): string {
 }
 
 export function useComfyHubProfileGate() {
-  const { resolvedUserInfo } = useCurrentUser()
+  const userStore = useUserStore()
   const { toastErrorHandler } = useErrorHandling()
   const {
     getMyProfile,
@@ -54,7 +54,7 @@ export function useComfyHubProfileGate() {
   } = useComfyHubService()
 
   function syncCachedProfileWithCurrentUser(): void {
-    const currentUserId = resolvedUserInfo.value?.id ?? null
+    const currentUserId = userStore.currentUserId ?? null
     if (cachedUserId.value === currentUserId) {
       return
     }

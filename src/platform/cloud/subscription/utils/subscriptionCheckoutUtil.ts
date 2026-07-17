@@ -3,7 +3,6 @@ import { storeToRefs } from 'pinia'
 import { useFeatureFlags } from '@/composables/useFeatureFlags'
 import { getComfyApiBaseUrl } from '@/config/comfyApi'
 import { t } from '@/i18n'
-import { fetchWithUnifiedRemint } from '@/platform/auth/unified/remintRetry'
 import type { TierKey } from '@/platform/cloud/subscription/constants/tierPricing'
 import {
   createPendingSubscriptionCheckoutAttempt,
@@ -16,7 +15,7 @@ import type {
   CheckoutAttributionMetadata,
   PaymentIntentSource
 } from '@/platform/telemetry/types'
-import { AuthStoreError, useAuthStore } from '@/stores/authStore'
+import { useUserStore } from '@/stores/userStore'
 import type { BillingCycle } from './subscriptionTierRank'
 
 type CheckoutTier = TierKey | `${TierKey}-yearly`
@@ -65,13 +64,12 @@ export async function performSubscriptionCheckout(
 
   const { openInNewTab = true, paymentIntentSource } = options
 
-  const authStore = useAuthStore()
-  const { userId } = storeToRefs(authStore)
+  const userStore = useUserStore()
+  const userId = userStore.currentUserId
   const telemetry = useTelemetry()
-  const authHeader = await authStore.getAuthHeader()
 
-  if (!authHeader) {
-    throw new AuthStoreError(t('toastMessages.userNotAuthenticated'))
+  if (!userId) {
+    throw new Error(t('toastMessages.userNotAuthenticated'))
   }
 
   const checkoutTier = getCheckoutTier(tierKey, currentBillingCycle)
@@ -86,14 +84,13 @@ export async function performSubscriptionCheckout(
   }
   const checkoutPayload = { ...checkoutAttribution }
 
-  const response = await fetchWithUnifiedRemint(
+  const response = await fetch(
     `${getComfyApiBaseUrl()}/customers/cloud-subscription-checkout/${checkoutTier}`,
     {
       method: 'POST',
-      headers: { ...authHeader, 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(checkoutPayload)
-    },
-    isCloud && useFeatureFlags().flags.unifiedCloudAuthEnabled
+    }
   )
 
   if (!response.ok) {
@@ -112,7 +109,7 @@ export async function performSubscriptionCheckout(
       }
     }
 
-    throw new AuthStoreError(
+    throw new Error(
       t('toastMessages.failedToInitiateSubscription', {
         error: errorMessage
       })
@@ -129,11 +126,11 @@ export async function performSubscriptionCheckout(
       payment_intent_source: paymentIntentSource
     })
 
-    if (userId.value) {
+    if (userId) {
       telemetry?.trackBeginCheckout(
         withPendingCheckoutAttemptId(
           {
-            user_id: userId.value,
+            user_id: userId,
             tier: tierKey,
             cycle: currentBillingCycle,
             checkout_type: 'new',

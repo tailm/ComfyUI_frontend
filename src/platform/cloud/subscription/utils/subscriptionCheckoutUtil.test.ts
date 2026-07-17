@@ -67,16 +67,6 @@ vi.mock('@/platform/telemetry', () => ({
   useTelemetry: vi.fn(() => mockTelemetry)
 }))
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: vi.fn(() =>
-    reactive({
-      getAuthHeader: mockGetAuthHeader,
-      userId: computed(() => mockUserId.value)
-    })
-  ),
-  AuthStoreError: class extends Error {}
-}))
-
 vi.mock('@/platform/distribution/types', () => ({
   get isCloud() {
     return mockIsCloud.value

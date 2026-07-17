@@ -5,7 +5,7 @@ import type {
   SubscriptionCheckoutType
 } from '@/platform/telemetry/types'
 import type { BillingCycle } from '@/platform/cloud/subscription/utils/subscriptionTierRank'
-import { useAuthStore } from '@/stores/authStore'
+import { useUserStore } from '@/stores/userStore'
 
 interface TrackWorkspaceCheckoutStartedOptions {
   tier: SubscriptionCheckoutTier
@@ -22,7 +22,7 @@ export function trackWorkspaceCheckoutStarted({
   billingOpId,
   paymentIntentSource
 }: TrackWorkspaceCheckoutStartedOptions) {
-  const { userId } = useAuthStore()
+  const userId = useUserStore().currentUserId
   if (!userId) return
 
   useTelemetry()?.trackBeginCheckout({

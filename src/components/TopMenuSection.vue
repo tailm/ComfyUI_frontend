@@ -49,10 +49,8 @@
               @update:progress-target="updateProgressTarget"
             />
             <CurrentUserButton
-              v-if="isLoggedIn && !isIntegratedTabBar"
               class="shrink-0"
             />
-            <LoginButton v-else-if="isDesktop && !isIntegratedTabBar" />
             <Button
               v-if="isCloud && flags.workflowSharingEnabled"
               v-tooltip.bottom="shareTooltipConfig"
@@ -140,10 +138,9 @@ import QueueProgressOverlay from '@/components/queue/QueueProgressOverlay.vue'
 import ErrorOverlay from '@/components/error/ErrorOverlay.vue'
 import ActionBarButtons from '@/components/topbar/ActionBarButtons.vue'
 import CurrentUserButton from '@/components/topbar/CurrentUserButton.vue'
-import LoginButton from '@/components/topbar/LoginButton.vue'
 import StatusBadge from '@/components/common/StatusBadge.vue'
 import Button from '@/components/ui/button/Button.vue'
-import { useCurrentUser } from '@/composables/auth/useCurrentUser'
+import { useUserStore } from '@/stores/userStore'
 import { useQueueFeatureFlags } from '@/composables/queue/useQueueFeatureFlags'
 import { useErrorHandling } from '@/composables/useErrorHandling'
 import { buildTooltipConfig } from '@/composables/useTooltipConfig'
@@ -173,7 +170,8 @@ const rightSidePanelStore = useRightSidePanelStore()
 const managerState = useManagerState()
 const managerSurveyDialog = useManagerSurveyDialog()
 const { flags } = useFeatureFlags()
-const { isLoggedIn } = useCurrentUser()
+const userStore = useUserStore()
+const isLoggedIn = computed(() => !!userStore.currentUserId)
 const { t } = useI18n()
 const { toastErrorHandler } = useErrorHandling()
 const executionErrorStore = useExecutionErrorStore()

@@ -19,6 +19,7 @@ import type { NodeExecutionId, NodeLocatorId } from '@/types/nodeIdentification'
 import type { NodeId } from '@/types/nodeId'
 import { parseFilePath } from '@/utils/formatUtil'
 import { executionIdToNodeLocatorId } from '@/utils/graphTraversalUtil'
+import { parseImageWidgetValue } from '@/utils/imageUtil'
 import {
   isAnimatedOutput,
   isVideoNode,
@@ -114,9 +115,12 @@ export const useNodeOutputStore = defineStore('nodeOutput', () => {
     const previewParam = getPreviewParam(node, outputs)
 
     return outputs.images
-      .filter((image) => image != null)
+      .filter((image) => image != null && image.filename && image.filename !== 'null')
       .map((image) => {
-        const params = new URLSearchParams(image)
+        const params = new URLSearchParams()
+        if (image.filename) params.set('filename', image.filename)
+        if (image.type) params.set('type', image.type)
+        if (image.subfolder) params.set('subfolder', image.subfolder)
         return api.apiURL(`/view?${params}${previewParam}${rand}`)
       })
   }
@@ -220,9 +224,14 @@ export const useNodeOutputStore = defineStore('nodeOutput', () => {
     const locatorId = nodeToNodeLocatorId(node)
     if (!locatorId) return
     if (typeof filenames === 'string') {
+      // Parse annotated filenames like "image.png [output]" to extract correct type
+      const parsed = parseImageWidgetValue(filenames)
+      const resolvedFolder = (parsed.type as ResultItemType) || folder
+      const resolvedFilename = parsed.filename
+      if (!resolvedFilename || resolvedFilename === 'null') return
       setOutputsByLocatorId(
         locatorId,
-        createOutputs([filenames], folder, isAnimated)
+        createOutputs([resolvedFilename], resolvedFolder, isAnimated)
       )
     } else if (!Array.isArray(filenames)) {
       setOutputsByLocatorId(locatorId, filenames)

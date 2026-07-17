@@ -26,7 +26,6 @@
   <ModelImportProgressDialog />
   <AssetExportProgressDialog />
   <ManagerProgressToast />
-  <DesktopCloudNotificationController />
   <UnloadWindowConfirmDialog v-if="!isDesktop" />
   <MenuHamburger />
 </template>
@@ -64,11 +63,9 @@ import type { ServerConfig, ServerConfigValue } from '@/constants/serverConfig'
 import { setActiveLocale } from '@/i18n'
 import AssetExportProgressDialog from '@/platform/assets/components/AssetExportProgressDialog.vue'
 import ModelImportProgressDialog from '@/platform/assets/components/ModelImportProgressDialog.vue'
-import DesktopCloudNotificationController from '@/platform/cloud/notification/components/DesktopCloudNotificationController.vue'
-import { isCloud, isDesktop } from '@/platform/distribution/types'
+import { isDesktop } from '@/platform/distribution/types'
 import { useSettingStore } from '@/platform/settings/settingStore'
 import { useTelemetry } from '@/platform/telemetry'
-import { getShellLayoutSnapshot } from '@/platform/telemetry/utils/getShellLayoutSnapshot'
 import { useFrontendVersionMismatchWarning } from '@/platform/updates/common/useFrontendVersionMismatchWarning'
 import { useVersionCompatibilityStore } from '@/platform/updates/common/versionCompatibilityStore'
 import { useCanvasStore } from '@/renderer/core/canvas/canvasStore'
@@ -81,7 +78,6 @@ import { useAppMode } from '@/composables/useAppMode'
 import { useAssetsStore } from '@/stores/assetsStore'
 import { useCommandStore } from '@/stores/commandStore'
 import { useExecutionStore } from '@/stores/executionStore'
-import { useAuthStore } from '@/stores/authStore'
 import { useMenuItemStore } from '@/stores/menuItemStore'
 import { useModelStore } from '@/stores/modelStore'
 import { useNodeDefStore, useNodeFrequencyStore } from '@/stores/nodeDefStore'
@@ -121,8 +117,6 @@ watch(linearMode, (isLinear) => {
 })
 
 const telemetry = useTelemetry()
-const authStore = useAuthStore()
-let hasTrackedLogin = false
 
 watch(
   () => colorPaletteStore.completedActivePalette,
@@ -295,73 +289,6 @@ void nextTick(() => {
 
 const onGraphReady = () => {
   runWhenGlobalIdle(() => {
-    // Track user login when app is ready in graph view (cloud only)
-    if (isCloud && authStore.isAuthenticated && !hasTrackedLogin) {
-      telemetry?.trackUserLoggedIn()
-      hasTrackedLogin = true
-    }
-
-    // Set up page visibility tracking (cloud only)
-    if (isCloud && telemetry) {
-      useEventListener(document, 'visibilitychange', () => {
-        telemetry.trackPageVisibilityChanged({
-          visibility_state: document.visibilityState as 'visible' | 'hidden'
-        })
-      })
-    }
-
-    // Set up tab count tracking (cloud only)
-    if (isCloud && telemetry) {
-      const tabCountChannel = new BroadcastChannel('comfyui-tab-count')
-      const activeTabs = new Map<string, number>()
-      const currentTabId = crypto.randomUUID()
-
-      // Listen for heartbeats from other tabs
-      tabCountChannel.onmessage = (event) => {
-        if (
-          event.data.type === 'heartbeat' &&
-          event.data.tabId !== currentTabId
-        ) {
-          activeTabs.set(event.data.tabId, Date.now())
-        }
-      }
-
-      // 5-minute heartbeat interval
-      useIntervalFn(() => {
-        const now = Date.now()
-
-        // Clean up stale tabs (no heartbeat for 45 seconds)
-        activeTabs.forEach((lastHeartbeat, tabId) => {
-          if (now - lastHeartbeat > 45000) {
-            activeTabs.delete(tabId)
-          }
-        })
-
-        // Broadcast our heartbeat
-        tabCountChannel.postMessage({
-          type: 'heartbeat',
-          tabId: currentTabId
-        })
-
-        // Track tab count (include current tab)
-        const tabCount = activeTabs.size + 1
-        telemetry.trackTabCount({ tab_count: tabCount })
-      }, 60000 * 5)
-
-      // Send initial heartbeat
-      tabCountChannel.postMessage({ type: 'heartbeat', tabId: currentTabId })
-    }
-
-    // Shell layout snapshot, once per session (cloud only)
-    if (isCloud && telemetry) {
-      telemetry.trackShellLayout(
-        getShellLayoutSnapshot({
-          view_mode: mode.value,
-          is_app_mode: isAppMode.value
-        })
-      )
-    }
-
     // Setting values now available after comfyApp.setup.
     // Load keybindings.
     wrapWithErrorHandling(useKeybindingService().registerUserKeybindings)()

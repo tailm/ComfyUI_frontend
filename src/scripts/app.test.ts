@@ -83,10 +83,6 @@ vi.mock('@/stores/apiKeyAuthStore', () => ({
   useApiKeyAuthStore: vi.fn(() => mockApiKeyAuthStore)
 }))
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: vi.fn(() => mockAuthStore)
-}))
-
 vi.mock('@/platform/settings/settingStore', () => ({
   useSettingStore: vi.fn(() => mockSettingStore)
 }))

@@ -6,10 +6,6 @@ import { trimEnd } from 'es-toolkit'
 import { ref } from 'vue'
 
 import defaultClientFeatureFlags from '@/config/clientFeatureFlags.json' with { type: 'json' }
-import {
-  fetchWithUnifiedRemint,
-  shouldRemintCloudRequest
-} from '@/platform/auth/unified/remintRetry'
 import { getDevOverride } from '@/utils/devFeatureFlagOverride'
 import type {
   ModelFile,
@@ -64,8 +60,6 @@ import type {
   JobListItem
 } from '@/platform/remote/comfyui/jobs/jobTypes'
 import type { ComfyNodeDef } from '@/schemas/nodeDefSchema'
-import type { useAuthStore } from '@/stores/authStore'
-import type { AuthHeader } from '@/types/authTypes'
 import type { NodeExecutionId } from '@/types/nodeIdentification'
 import {
   fetchHistory,
@@ -347,11 +341,6 @@ export class ComfyApi extends EventTarget {
   user: string
   socket: WebSocket | null = null
 
-  /**
-   * Cache Firebase auth store composable function.
-   */
-  private authStoreComposable?: typeof useAuthStore
-
   reportedUnknownMessageTypes = new Set<string>()
 
   /**
@@ -408,80 +397,14 @@ export class ComfyApi extends EventTarget {
     return this.api_base + route
   }
 
-  /**
-   * Gets the Firebase auth store instance using cached composable function.
-   * Caches the composable function on first call, then reuses it.
-   * Returns null for non-cloud distributions.
-   * @returns The Firebase auth store instance, or null if not in cloud
-   */
-  private async getAuthStore() {
-    if (isCloud) {
-      if (!this.authStoreComposable) {
-        const module = await import('@/stores/authStore')
-        this.authStoreComposable = module.useAuthStore
-      }
-
-      return this.authStoreComposable()
-    }
-  }
-
-  /**
-   * Waits for Firebase auth to be initialized before proceeding.
-   * Includes 10-second timeout to prevent infinite hanging.
-   */
-  private async waitForAuthInitialization(): Promise<void> {
-    if (isCloud) {
-      const authStore = await this.getAuthStore()
-      if (!authStore) return
-
-      if (authStore.isInitialized) return
-
-      const { isInitialized } = storeToRefs(authStore)
-      try {
-        await Promise.race([
-          until(isInitialized).toBe(true),
-          promiseTimeout(10000)
-        ])
-      } catch {
-        console.warn('Firebase auth initialization timeout after 10 seconds')
-      }
-    }
-  }
-
   async fetchApi(route: string, options?: RequestInit) {
     const headers: HeadersInit = options?.headers ?? {}
-    let unifiedRetryOn401 = false
 
-    if (isCloud) {
-      await this.waitForAuthInitialization()
-
-      // Get Firebase JWT token if user is logged in
-      const getAuthHeaderIfAvailable = async (): Promise<AuthHeader | null> => {
-        try {
-          const authStore = await this.getAuthStore()
-          return authStore ? await authStore.getAuthHeader() : null
-        } catch (error) {
-          console.warn('Failed to get auth header:', error)
-          return null
-        }
-      }
-
-      const authHeader = await getAuthHeaderIfAvailable()
-
-      if (authHeader) {
-        for (const [key, value] of Object.entries(authHeader)) {
-          addHeaderEntry(headers, key, value)
-        }
-        unifiedRetryOn401 = await shouldRemintCloudRequest()
-      }
+    // Only send Comfy-User header if user is logged in
+    if (this.user) {
+      addHeaderEntry(headers, 'Comfy-User', this.user)
     }
-
-    addHeaderEntry(headers, 'Comfy-User', this.user)
-    return fetchWithUnifiedRemint(
-      this.apiURL(route),
-      { cache: 'no-cache', ...options, headers },
-      unifiedRetryOn401
-    )
+    return fetch(this.apiURL(route), { cache: 'no-cache', ...options, headers })
   }
 
   /**
@@ -656,24 +579,6 @@ export class ComfyApi extends EventTarget {
 
     if (existingSession) {
       params.set('clientId', existingSession)
-    }
-
-    // Get auth token and set cloud params if available
-    // Uses workspace token (if enabled) or Firebase token
-    if (isCloud) {
-      try {
-        const authStore = await this.getAuthStore()
-        const authToken = await authStore?.getAuthToken()
-        if (authToken) {
-          params.set('token', authToken)
-        }
-      } catch (error) {
-        // Continue without auth token if there's an error
-        console.warn(
-          'Could not get auth token for WebSocket connection:',
-          error
-        )
-      }
     }
 
     const protocol = window.location.protocol === 'https:' ? 'wss' : 'ws'
@@ -1281,6 +1186,9 @@ export class ComfyApi extends EventTarget {
     if (resp.status == 401) {
       throw new UnauthorizedError(resp.statusText)
     }
+    if (resp.status !== 200) {
+      return {}
+    }
     return await resp.json()
   }
 
@@ -1394,7 +1302,7 @@ export class ComfyApi extends EventTarget {
     const resp = await this.fetchApi(
       `/userdata?dir=${encodeURIComponent(trimmedDir)}&recurse=true&split=false&full_info=true`
     )
-    if (resp.status === 404) return []
+    if (resp.status === 404 || resp.status === 401) return []
     if (resp.status !== 200) {
       throw new Error(
         `Error getting user data list '${trimmedDir}': ${resp.status} ${resp.statusText}`

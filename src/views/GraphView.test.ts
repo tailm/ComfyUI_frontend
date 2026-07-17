@@ -113,9 +113,6 @@ vi.mock('@/stores/executionStore', () => ({
     clearActiveJobIfStale: vi.fn()
   })
 }))
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: () => ({ isAuthenticated: false })
-}))
 vi.mock('@/stores/menuItemStore', () => ({
   useMenuItemStore: () => ({ registerCoreMenuCommands: vi.fn() })
 }))

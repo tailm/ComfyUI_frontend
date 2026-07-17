@@ -4,12 +4,8 @@ import type { Component } from 'vue'
 import ConfirmationDialogContent from '@/components/dialog/content/ConfirmationDialogContent.vue'
 import ErrorDialogContent from '@/components/dialog/content/ErrorDialogContent.vue'
 import PromptDialogContent from '@/components/dialog/content/PromptDialogContent.vue'
-import TopUpCreditsDialogContentLegacy from '@/components/dialog/content/TopUpCreditsDialogContentLegacy.vue'
-import TopUpCreditsDialogContentWorkspace from '@/platform/workspace/components/TopUpCreditsDialogContentWorkspace.vue'
 import { t } from '@/i18n'
 import { useTelemetry } from '@/platform/telemetry'
-import { isCloud } from '@/platform/distribution/types'
-import { useBillingContext } from '@/composables/billing/useBillingContext'
 import { useToastStore } from '@/platform/updates/common/toastStore'
 import { useDialogStore } from '@/stores/dialogStore'
 import type {
@@ -18,20 +14,9 @@ import type {
 } from '@/stores/dialogStore'
 
 import type { ComponentAttrs } from 'vue-component-type-helpers'
-import type { SubscriptionDialogOptions } from '@/platform/cloud/subscription/composables/useSubscriptionDialog'
 import type { WorkspaceRole } from '@/platform/workspace/api/workspaceApi'
 
 // Lazy loaders for dialogs - components are loaded on first use
-const lazyApiNodesSignInContent = () =>
-  import('@/components/dialog/content/ApiNodesSignInContent.vue')
-const lazySignInContent = () =>
-  import('@/components/dialog/content/SignInContent.vue')
-const lazyUpdatePasswordContent = () =>
-  import('@/components/dialog/content/UpdatePasswordContent.vue')
-const lazyComfyOrgHeader = () =>
-  import('@/components/dialog/header/ComfyOrgHeader.vue')
-const lazyCloudNotificationContent = () =>
-  import('@/platform/cloud/notification/components/CloudNotificationContent.vue')
 const lazyPublishDialog = () =>
   import('@/platform/workflow/sharing/components/publish/ComfyHubPublishDialog.vue')
 
@@ -194,66 +179,6 @@ export const useDialogService = () => {
     })
   }
 
-  /**
-   * Shows a dialog requiring sign in for API nodes
-   * @returns Promise that resolves to true if user clicks login, false if cancelled
-   */
-  async function showApiNodesSignInDialog(
-    apiNodeNames: string[]
-  ): Promise<boolean> {
-    const [{ default: ApiNodesSignInContent }, { default: ComfyOrgHeader }] =
-      await Promise.all([lazyApiNodesSignInContent(), lazyComfyOrgHeader()])
-
-    return new Promise<boolean>((resolve) => {
-      dialogStore.showDialog({
-        key: 'api-nodes-signin',
-        component: ApiNodesSignInContent,
-        props: {
-          apiNodeNames,
-          onLogin: () => showSignInDialog().then((result) => resolve(result)),
-          onCancel: () => resolve(false)
-        },
-        headerComponent: ComfyOrgHeader,
-        dialogComponentProps: {
-          renderer: 'reka',
-          contentClass: HUG_CONTENT_CLASS,
-          closable: false,
-          onClose: () => resolve(false)
-        }
-      })
-    }).then((result) => {
-      dialogStore.closeDialog({ key: 'api-nodes-signin' })
-      return result
-    })
-  }
-
-  async function showSignInDialog(): Promise<boolean> {
-    const [{ default: SignInContent }, { default: ComfyOrgHeader }] =
-      await Promise.all([lazySignInContent(), lazyComfyOrgHeader()])
-
-    return new Promise<boolean>((resolve) => {
-      dialogStore.showDialog({
-        key: 'global-signin',
-        component: SignInContent,
-        headerComponent: ComfyOrgHeader,
-        props: {
-          onSuccess: () => resolve(true)
-        },
-        dialogComponentProps: {
-          renderer: 'reka',
-          // SignInContent is a fixed w-96 — size 'sm' (max-w-sm) leaves only
-          // 352px after the body padding; hug the intrinsic width instead.
-          contentClass: HUG_CONTENT_CLASS,
-          closable: true,
-          onClose: () => resolve(false)
-        }
-      })
-    }).then((result) => {
-      dialogStore.closeDialog({ key: 'global-signin' })
-      return result
-    })
-  }
-
   async function prompt({
     title,
     message,
@@ -326,58 +251,6 @@ export const useDialogService = () => {
     })
   }
 
-  async function showTopUpCreditsDialog(options?: {
-    isInsufficientCredits?: boolean
-  }) {
-    const { isActiveSubscription, isFreeTier, type } = useBillingContext()
-    if (!isActiveSubscription.value || isFreeTier.value) {
-      await showSubscriptionRequiredDialog({
-        reason: options?.isInsufficientCredits
-          ? 'out_of_credits'
-          : 'top_up_blocked'
-      })
-      return
-    }
-
-    const component =
-      type.value === 'workspace'
-        ? TopUpCreditsDialogContentWorkspace
-        : TopUpCreditsDialogContentLegacy
-
-    return dialogStore.showDialog({
-      key: 'top-up-credits',
-      component,
-      props: options,
-      dialogComponentProps: {
-        renderer: 'reka',
-        headless: true,
-        contentClass: SELF_STYLED_PANEL_CONTENT_CLASS
-      }
-    })
-  }
-
-  /**
-   * Shows a dialog for updating the current user's password.
-   */
-  async function showUpdatePasswordDialog() {
-    const [{ default: UpdatePasswordContent }, { default: ComfyOrgHeader }] =
-      await Promise.all([lazyUpdatePasswordContent(), lazyComfyOrgHeader()])
-
-    return dialogStore.showDialog({
-      key: 'global-update-password',
-      component: UpdatePasswordContent,
-      headerComponent: ComfyOrgHeader,
-      props: {
-        onSuccess: () =>
-          dialogStore.closeDialog({ key: 'global-update-password' })
-      },
-      dialogComponentProps: {
-        renderer: 'reka',
-        contentClass: HUG_CONTENT_CLASS
-      }
-    })
-  }
-
   /**
    * Shows a dialog from a third party extension.
    * @param options - The dialog options.
@@ -440,19 +313,6 @@ export const useDialogService = () => {
         ...callerProps
       }
     })
-  }
-
-  async function showSubscriptionRequiredDialog(
-    options?: SubscriptionDialogOptions
-  ) {
-    if (!isCloud || !window.__CONFIG__?.subscription_required) {
-      return
-    }
-
-    const { useSubscriptionDialog } =
-      await import('@/platform/cloud/subscription/composables/useSubscriptionDialog')
-    const { show } = useSubscriptionDialog()
-    show(options)
   }
 
   // Workspace dialogs - dynamically imported to avoid bundling when feature flag is off
@@ -593,24 +453,6 @@ export const useDialogService = () => {
     })
   }
 
-  function showBillingComingSoonDialog() {
-    return dialogStore.showDialog({
-      key: 'billing-coming-soon',
-      title: t('subscription.billingComingSoon.title'),
-      component: ConfirmationDialogContent,
-      props: {
-        message: t('subscription.billingComingSoon.message'),
-        type: 'info' as ConfirmationDialogType,
-        onConfirm: () => {}
-      },
-      dialogComponentProps: {
-        renderer: 'reka',
-        size: 'sm',
-        contentClass: 'max-w-[360px]'
-      }
-    })
-  }
-
   async function showCancelSubscriptionDialog(cancelAt?: string) {
     const { default: component } =
       await import('@/components/dialog/content/subscription/CancelSubscriptionDialogContent.vue')
@@ -621,71 +463,6 @@ export const useDialogService = () => {
       dialogComponentProps: {
         ...workspaceDialogProps
       }
-    })
-  }
-
-  /**
-   * Downgrade a team plan to a personal plan (FE-977). Skips the type-"I
-   * understand" confirm dialog when the workspace has no other members;
-   * failures on that path surface as an error toast.
-   */
-  async function showDowngradeToPersonalDialog(options: {
-    planName: string
-    planSlug: string
-  }) {
-    const { useDowngradeToPersonal } =
-      await import('@/platform/workspace/composables/useDowngradeToPersonal')
-    const { hasOtherMembers, refreshMembers, downgradeToPersonal } =
-      useDowngradeToPersonal()
-
-    try {
-      await refreshMembers()
-      if (!hasOtherMembers.value) {
-        await downgradeToPersonal(options.planSlug)
-        return
-      }
-    } catch (error) {
-      useToastStore().add({
-        severity: 'error',
-        summary: t('subscription.downgrade.failed'),
-        detail: error instanceof Error ? error.message : t('g.unknownError')
-      })
-      return
-    }
-
-    const { default: component } =
-      await import('@/platform/workspace/components/dialogs/DowngradeRemoveMembersDialogContent.vue')
-    return dialogStore.showDialog({
-      key: 'downgrade-remove-members',
-      component,
-      props: {
-        planName: options.planName,
-        planSlug: options.planSlug,
-        onConfirm: downgradeToPersonal
-      },
-      dialogComponentProps: {
-        ...workspaceDialogProps,
-        closable: false,
-        dismissableMask: false
-      }
-    })
-  }
-
-  /** Shows one-time cloud notification modal for macOS desktop users. */
-  async function showCloudNotification(): Promise<void> {
-    const { default: component } = await lazyCloudNotificationContent()
-    return new Promise<void>((resolve) => {
-      showLayoutDialog({
-        key: 'global-cloud-notification',
-        component,
-        props: {},
-        dialogComponentProps: {
-          closable: false,
-          contentClass:
-            'w-170 max-w-[calc(100vw-1rem)] sm:max-w-[42.5rem] rounded-2xl overflow-hidden',
-          onClose: () => resolve()
-        }
-      })
     })
   }
 
@@ -709,17 +486,11 @@ export const useDialogService = () => {
 
   return {
     showExecutionErrorDialog,
-    showApiNodesSignInDialog,
-    showSignInDialog,
     showPublishDialog,
-    showSubscriptionRequiredDialog,
-    showTopUpCreditsDialog,
-    showUpdatePasswordDialog,
-    showExtensionDialog,
-    showCloudNotification,
     prompt,
     showErrorDialog,
     confirm,
+    showExtensionDialog,
     showLayoutDialog,
     showSmallLayoutDialog,
     showDeleteWorkspaceDialog,
@@ -732,8 +503,6 @@ export const useDialogService = () => {
     showRevokeInviteDialog,
     showInviteMemberDialog,
     showInviteMemberUpsellDialog,
-    showBillingComingSoonDialog,
-    showCancelSubscriptionDialog,
-    showDowngradeToPersonalDialog
+    showCancelSubscriptionDialog
   }
 }

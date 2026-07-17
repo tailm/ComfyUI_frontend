@@ -72,13 +72,6 @@ vi.mock('@/workbench/extensions/manager/composables/useManagerState', () => ({
   })
 }))
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: vi.fn(() => ({
-    currentUser: null,
-    loading: false
-  }))
-}))
-
 vi.mock('@/scripts/app', () => ({
   app: {
     menu: {

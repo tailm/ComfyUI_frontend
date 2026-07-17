@@ -186,7 +186,7 @@ const menuEntries = computed<MenuItem[]>(() => [
           </div>
         </template>
       </DropdownMenu>
-      <CurrentUserButton v-if="isLoggedIn" :show-arrow="false" />
+      <CurrentUserButton :show-arrow="false" />
     </header>
     <div class="size-full rounded-b-4xl contain-content">
       <div

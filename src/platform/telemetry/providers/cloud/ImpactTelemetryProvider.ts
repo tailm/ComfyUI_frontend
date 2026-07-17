@@ -1,7 +1,6 @@
 import { captureCheckoutAttributionFromSearch } from '@/platform/telemetry/utils/checkoutAttribution'
 import { normalizeEmail } from '@/platform/telemetry/utils/normalizeEmail'
 import { useApiKeyAuthStore } from '@/stores/apiKeyAuthStore'
-import { useAuthStore } from '@/stores/authStore'
 
 import type { PageViewMetadata, TelemetryProvider } from '../../types'
 
@@ -18,7 +17,6 @@ export class ImpactTelemetryProvider implements TelemetryProvider {
   private initialized = false
   private stores: {
     apiKeyAuthStore: ReturnType<typeof useApiKeyAuthStore>
-    authStore: ReturnType<typeof useAuthStore>
   } | null = null
 
   constructor() {
@@ -110,14 +108,6 @@ export class ImpactTelemetryProvider implements TelemetryProvider {
       }
     }
 
-    if (stores.authStore.currentUser) {
-      return {
-        customerId: stores.authStore.currentUser.uid ?? EMPTY_CUSTOMER_VALUE,
-        customerEmail:
-          stores.authStore.currentUser.email ?? EMPTY_CUSTOMER_VALUE
-      }
-    }
-
     if (stores.apiKeyAuthStore.isAuthenticated) {
       return {
         customerId:
@@ -135,7 +125,6 @@ export class ImpactTelemetryProvider implements TelemetryProvider {
 
   private resolveAuthStores(): {
     apiKeyAuthStore: ReturnType<typeof useApiKeyAuthStore>
-    authStore: ReturnType<typeof useAuthStore>
   } | null {
     if (this.stores) {
       return this.stores
@@ -143,8 +132,7 @@ export class ImpactTelemetryProvider implements TelemetryProvider {
 
     try {
       const stores = {
-        apiKeyAuthStore: useApiKeyAuthStore(),
-        authStore: useAuthStore()
+        apiKeyAuthStore: useApiKeyAuthStore()
       }
       this.stores = stores
       return stores

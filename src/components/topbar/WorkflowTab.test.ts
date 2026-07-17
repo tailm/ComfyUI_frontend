@@ -28,14 +28,6 @@ vi.mock('@/stores/firebaseAuthStore', () => ({
   })
 }))
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: () => ({
-    currentUser: null,
-    isAuthenticated: false,
-    isInitialized: true
-  })
-}))
-
 vi.mock('@/stores/executionStore', async (importOriginal) => {
   const actual = await importOriginal<typeof ExecutionStoreModule>()
   return {

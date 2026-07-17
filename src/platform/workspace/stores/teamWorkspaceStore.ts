@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 
-import { useCurrentUser } from '@/composables/auth/useCurrentUser'
+import { useUserStore } from '@/stores/userStore'
 import { WORKSPACE_STORAGE_KEYS } from '@/platform/workspace/workspaceConstants'
 import { clearPreservedQuery } from '@/platform/navigation/preservedQueryManager'
 import { PRESERVED_QUERY_NAMESPACES } from '@/platform/navigation/preservedQueryNamespaces'
@@ -165,7 +165,7 @@ export const useTeamWorkspaceStore = defineStore('teamWorkspace', () => {
   // self-row by email (the stable current-user join key; member.id is a cloud
   // user id, not the Firebase uid) and fails closed until members load.
   const isCurrentUserOriginalOwner = computed(() => {
-    const email = useCurrentUser().userEmail.value?.toLowerCase()
+    const email = useUserStore().currentUserId?.toLowerCase() ?? ''
     if (!email) return false
     const selfRow = members.value.find((m) => m.email.toLowerCase() === email)
     return !!selfRow && selfRow.id === originalOwnerId.value

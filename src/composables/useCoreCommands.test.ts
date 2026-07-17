@@ -81,10 +81,6 @@ vi.mock('@/stores/modelStore', async (importOriginal) => {
 
 vi.mock('@/platform/settings/settingStore')
 
-vi.mock('@/stores/authStore', () => ({
-  useAuthStore: vi.fn(() => ({}))
-}))
-
 vi.mock('@/composables/auth/useFirebaseAuth', () => ({
   useFirebaseAuth: vi.fn(() => null)
 }))
