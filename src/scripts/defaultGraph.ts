@@ -1,5 +1,20 @@
 import type { ComfyWorkflowJSON } from '@/platform/workflow/validation/schemas/workflowSchema'
 
+// Custom default workflow loaded from static file
+let _customDefaultGraph: ComfyWorkflowJSON | null = null
+
+export async function loadCustomDefaultGraph(): Promise<ComfyWorkflowJSON | null> {
+  try {
+    const resp = await fetch('/default_workflow.json')
+    if (resp.ok) {
+      _customDefaultGraph = await resp.json()
+    }
+  } catch {
+    // Fall back to built-in default
+  }
+  return _customDefaultGraph
+}
+
 const testDefaultGraph: ComfyWorkflowJSON = {
   last_node_id: 9,
   last_link_id: 9,
@@ -557,9 +572,10 @@ const prodDefaultGraph: ComfyWorkflowJSON = {
 }
 
 export const defaultGraph: ComfyWorkflowJSON =
-  import.meta.env.VITE_USE_LEGACY_DEFAULT_GRAPH === 'true'
+  _customDefaultGraph ??
+  (import.meta.env.VITE_USE_LEGACY_DEFAULT_GRAPH === 'true'
     ? testDefaultGraph
-    : prodDefaultGraph
+    : prodDefaultGraph)
 
 export const defaultGraphJSON = JSON.stringify(defaultGraph)
 

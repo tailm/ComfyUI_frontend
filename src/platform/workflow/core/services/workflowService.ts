@@ -20,7 +20,7 @@ import type { ComfyWorkflowJSON } from '@/platform/workflow/validation/schemas/w
 // eslint-disable-next-line import-x/no-restricted-paths
 import { useWorkflowThumbnail } from '@/renderer/core/thumbnail/useWorkflowThumbnail'
 import { app } from '@/scripts/app'
-import { blankGraph, defaultGraph } from '@/scripts/defaultGraph'
+import { blankGraph, defaultGraph, loadCustomDefaultGraph } from '@/scripts/defaultGraph'
 import { useDialogService } from '@/services/dialogService'
 import { useAppMode } from '@/composables/useAppMode'
 import { useDomWidgetStore } from '@/stores/domWidgetStore'
@@ -248,7 +248,8 @@ export const useWorkflowService = () => {
    * Load the default workflow
    */
   const loadDefaultWorkflow = async () => {
-    await app.loadGraphData(defaultGraph)
+    const customGraph = await loadCustomDefaultGraph()
+    await app.loadGraphData(customGraph ?? defaultGraph)
   }
 
   /**

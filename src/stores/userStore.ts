@@ -18,6 +18,10 @@ export const useUserStore = defineStore('user', () => {
    * The current user id. null if not logged in or in single user mode.
    */
   const currentUserId = ref<string | null>(null)
+  /**
+   * Whether the current user is an admin.
+   */
+  const isAdmin = ref(false)
   const isMultiUserServer = computed(
     () => userConfig.value && 'users' in userConfig.value
   )
@@ -44,14 +48,44 @@ export const useUserStore = defineStore('user', () => {
   async function initialize() {
     initializePromise ??= (async () => {
       try {
+        // Set api.user from localStorage before making API calls
+        // so that fetchApi includes the Comfy-User header
+        const storedUserId = localStorage['Comfy.userId']
+        if (storedUserId) {
+          api.user = storedUserId
+        }
         userConfig.value = await api.getUserConfig()
-        currentUserId.value = localStorage['Comfy.userId']
+        // If localStorage had no userId but the API returned user data
+        // (e.g. authenticated via cookie), use the API-returned user
+        if (!storedUserId && userConfig.value?.users?.length) {
+          const apiUserId = userConfig.value.users[0].userId
+          currentUserId.value = apiUserId
+          api.user = apiUserId
+          localStorage['Comfy.userId'] = apiUserId
+          if (userConfig.value.users[0].username) {
+            localStorage['Comfy.userName'] = userConfig.value.users[0].username
+          }
+        } else {
+          currentUserId.value = storedUserId ?? null
+        }
+        // Extract isAdmin from API response
+        if (userConfig.value?.users?.length) {
+          isAdmin.value = !!(userConfig.value.users[0] as any).isAdmin
+        }
       } catch (err) {
         initializePromise = null
         throw err
       }
     })()
     return initializePromise
+  }
+
+  /**
+   * Reset the initialize promise so that initialize() can be called again.
+   * This is needed after logout or when the user state needs to be refreshed.
+   */
+  function resetInitialize() {
+    initializePromise = null
   }
 
   /**
@@ -104,6 +138,11 @@ export const useUserStore = defineStore('user', () => {
   async function logout() {
     delete localStorage['Comfy.userId']
     delete localStorage['Comfy.userName']
+    currentUserId.value = null
+    userConfig.value = null
+    isAdmin.value = false
+    api.user = null
+    resetInitialize()
   }
 
   return {
@@ -111,8 +150,10 @@ export const useUserStore = defineStore('user', () => {
     currentUser,
     isMultiUserServer,
     needsLogin,
+    isAdmin,
     initialized,
     initialize,
+    resetInitialize,
     createUser,
     login,
     logout

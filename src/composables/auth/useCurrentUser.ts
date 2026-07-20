@@ -12,7 +12,9 @@ export function useCurrentUser() {
   const loading = ref(false)
   const isApiKeyLogin = ref(false)
   const isEmailProvider = ref(true)
-  const userDisplayName = computed(() => userStore.currentUserId ?? '')
+  const userDisplayName = computed(
+    () => userStore.currentUser?.username ?? userStore.currentUserId ?? ''
+  )
   const userEmail = computed(() => '')
   const userPhotoUrl = ref<string | null>(null)
   const providerName = ref('Local')
@@ -23,11 +25,12 @@ export function useCurrentUser() {
 
   async function handleSignOut() {
     await fetch('/api/logout', { method: 'POST' })
-    userStore.$reset()
+    await userStore.logout()
+    window.location.href = '/login'
   }
 
   function handleSignIn() {
-    window.location.hash = '#/login'
+    window.location.href = '/login'
   }
 
   function onUserResolved(_callback: (user: unknown) => void) {

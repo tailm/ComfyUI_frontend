@@ -31,7 +31,8 @@ import { useUserStore } from '@/stores/userStore'
 
 const userStore = useUserStore()
 const logout = async () => {
+  await fetch('/api/logout', { method: 'POST' })
   await userStore.logout()
-  window.location.reload()
+  window.location.href = '/login'
 }
 </script>

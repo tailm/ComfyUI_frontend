@@ -72,7 +72,6 @@
         <SettingsPanel :setting-groups="searchResults" />
       </template>
       <template v-else-if="activeSettingCategory">
-        <CurrentUserMessage v-if="activeSettingCategory.label === 'Comfy'" />
         <ColorPaletteMessage
           v-if="activeSettingCategory.label === 'Appearance'"
         />
@@ -86,7 +85,6 @@
 import { computed, nextTick, onBeforeUnmount, provide, ref, watch } from 'vue'
 
 import SearchInput from '@/components/ui/search-input/SearchInput.vue'
-import CurrentUserMessage from '@/components/dialog/content/setting/CurrentUserMessage.vue'
 import BaseModalLayout from '@/components/widget/layout/BaseModalLayout.vue'
 import NavItem from '@/components/widget/nav/NavItem.vue'
 import NavTitle from '@/components/widget/nav/NavTitle.vue'

@@ -137,7 +137,7 @@ import {
 import { deserialiseAndCreate } from '@/utils/vintageClipboard'
 
 import { type ComfyApi, PromptExecutionError, api } from './api'
-import { defaultGraph } from './defaultGraph'
+import { defaultGraph, loadCustomDefaultGraph } from './defaultGraph'
 import { importA1111 } from './pnginfo'
 import { applyPromotedWidgetControl } from './promotedWidgetControl'
 import { $el, ComfyUI } from './ui'
@@ -1220,7 +1220,8 @@ export class ComfyApp {
       typeof graphData !== 'object' ||
       Array.isArray(graphData)
     ) {
-      graphData = defaultGraph
+      const customGraph = await loadCustomDefaultGraph()
+      graphData = customGraph ?? defaultGraph
       reset_invalid_values = true
     }
 

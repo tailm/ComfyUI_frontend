@@ -2,7 +2,7 @@
 <template>
   <div>
     <Button
-      class="p-1 hover:bg-transparent"
+      class="side-bar-button cursor-pointer border-none p-1 hover:bg-transparent"
       variant="muted-textonly"
       :aria-label="$t('g.currentUser')"
       @click="popover?.toggle($event)"
@@ -10,8 +10,8 @@
       <div
         :class="
           cn(
-            'flex items-center justify-center gap-1 rounded-full hover:bg-interface-button-hover-surface',
-            compact && 'size-full'
+            'side-bar-button-content flex flex-col items-center gap-2',
+            compact && 'h-full w-auto'
           )
         "
       >
@@ -24,15 +24,13 @@
         <WorkspaceProfilePic
           v-else-if="showWorkspaceIcon"
           :workspace-name="workspaceName"
-          :class="compact && 'size-full'"
+          :class="compact && 'h-full w-auto'"
         />
         <UserAvatar
           v-else
           :photo-url="photoURL"
           :class="compact && 'h-full w-auto'"
         />
-
-        <i v-if="showArrow" class="icon-[lucide--chevron-down] size-4 px-1" />
       </div>
     </Button>
 
@@ -132,3 +130,10 @@ const onPopoverShow = () => {
   workspacePopoverContent.value?.refreshBalance()
 }
 </script>
+
+<style>
+.side-bar-button:hover {
+  background-color: var(--interface-panel-hover-surface);
+  color: var(--content-hover-fg);
+}
+</style>

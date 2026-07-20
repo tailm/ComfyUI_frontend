@@ -112,6 +112,15 @@ export const useSettingStore = defineStore('setting', () => {
   }
 
   /**
+   * Reset the store so that load() can be called again.
+   * This is needed after login to reload settings for the new user.
+   */
+  function resetLoadState() {
+    settingValues.value = {}
+    settingsById.value = {}
+  }
+
+  /**
    * Check if a setting's value exists, i.e. if the user has set it manually.
    * @param key - The key of the setting to check.
    * @returns Whether the setting exists.
@@ -347,6 +356,7 @@ export const useSettingStore = defineStore('setting', () => {
     isLoading,
     error,
     load,
+    resetLoadState,
     addSetting,
     set,
     setMany,

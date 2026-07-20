@@ -33,10 +33,11 @@
           :class="tab.id + '-tab-button'"
           @click="onTabClick(tab)"
         />
-        <SidebarTemplatesButton />
+        <SidebarTemplatesButton v-if="userStore.isAdmin" />
       </div>
 
       <div ref="bottomToolbarRef" class="mt-auto" :class="groupClasses">
+        <CurrentUserButton compact class="p-1" />
         <SidebarHelpCenterIcon :is-small="isSmall" />
         <SidebarBottomPanelToggleButton v-if="!isCloud" :is-small="isSmall" />
         <SidebarShortcutsToggleButton :is-small="isSmall" />
@@ -83,6 +84,7 @@ import { cn } from '@comfyorg/tailwind-utils'
 import SidebarHelpCenterIcon from './SidebarHelpCenterIcon.vue'
 import SidebarIcon from './SidebarIcon.vue'
 import SidebarTemplatesButton from './SidebarTemplatesButton.vue'
+import CurrentUserButton from '@/components/topbar/CurrentUserButton.vue'
 
 const NightlySurveyController =
   isNightly && !isCloud && !isDesktop

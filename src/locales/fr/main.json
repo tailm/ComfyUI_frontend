@@ -243,7 +243,7 @@
       "auth/weak-password": "Le mot de passe est trop faible. Veuillez utiliser un mot de passe plus fort avec au moins 6 caractères.",
       "auth/wrong-password": "Le mot de passe que vous avez saisi est incorrect. Veuillez réessayer.",
       "generic": "Une erreur s'est produite lors de votre connexion. Veuillez réessayer.",
-      "signupBlocked": "Nous ne pouvons pas créer votre compte pour le moment. Veuillez réessayer plus tard. Si le problème persiste, contactez support@comfy.org."
+      "signupBlocked": "Nous ne pouvons pas créer votre compte pour le moment. Veuillez réessayer plus tard. Si le problème persiste, contactez 363273196@qq.com."
     },
     "login": {
       "andText": "et",

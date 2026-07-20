@@ -396,7 +396,8 @@
     "blueprints": "Blueprints",
     "partnerNodes": "Partner Nodes",
     "collapseAll": "Collapse all",
-    "expandAll": "Expand all"
+    "expandAll": "Expand all",
+    "notLoggedIn": "Not logged in"
   },
   "hdrViewer": {
     "title": "HDR Viewer",
@@ -2399,7 +2400,7 @@
       "auth/popup-closed-by-user": "Sign-in was cancelled. Please try again.",
       "auth/cancelled-popup-request": "Sign-in was cancelled. Please try again.",
       "generic": "Something went wrong while signing you in. Please try again.",
-      "signupBlocked": "We couldn't create your account right now. Please try again later. If this keeps happening, email support@comfy.org."
+      "signupBlocked": "We couldn't create your account right now. Please try again later. If this keeps happening, email 363273196@qq.com."
     },
     "deleteAccount": {
       "contactSupport": "To delete your account, please contact {email}"

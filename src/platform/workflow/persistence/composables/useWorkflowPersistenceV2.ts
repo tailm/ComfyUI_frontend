@@ -170,12 +170,12 @@ export function useWorkflowPersistenceV2() {
   const loadDefaultWorkflow = async () => {
     if (!settingStore.get('Comfy.TutorialCompleted')) {
       await settingStore.set('Comfy.TutorialCompleted', true)
-      await useWorkflowService().loadBlankWorkflow()
+      await useWorkflowService().loadDefaultWorkflow()
       if (!hasSharedWorkflowIntent() && !hasTemplateUrlIntent()) {
         await useCommandStore().execute('Comfy.BrowseTemplates')
       }
     } else {
-      await comfyApp.loadGraphData()
+      await useWorkflowService().loadDefaultWorkflow()
     }
   }
 

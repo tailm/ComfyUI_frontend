@@ -11,6 +11,7 @@ import { useAppsSidebarTab } from '@/platform/workflow/management/composables/us
 import { useWorkflowsSidebarTab } from '@/platform/workflow/management/composables/useWorkflowsSidebarTab'
 import { useCommandStore } from '@/stores/commandStore'
 import { useMenuItemStore } from '@/stores/menuItemStore'
+import { useUserStore } from '@/stores/userStore'
 import type { SidebarTabExtension } from '@/types/extensionTypes'
 
 export const useSidebarTabStore = defineStore('sidebarTab', () => {
@@ -133,10 +134,15 @@ export const useSidebarTabStore = defineStore('sidebarTab', () => {
     )
 
     registerSidebarTab(useAssetsSidebarTab())
-    registerSidebarTab(useNodeLibrarySidebarTab())
-    registerSidebarTab(useModelLibrarySidebarTab())
     registerSidebarTab(useWorkflowsSidebarTab())
-    registerSidebarTab(useAppsSidebarTab())
+
+    // Admin-only tabs: node library, model library, apps
+    const userStore = useUserStore()
+    if (userStore.isAdmin) {
+      registerSidebarTab(useNodeLibrarySidebarTab())
+      registerSidebarTab(useModelLibrarySidebarTab())
+      registerSidebarTab(useAppsSidebarTab())
+    }
 
     const menuStore = useMenuItemStore()
 

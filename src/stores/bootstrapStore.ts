@@ -33,6 +33,14 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
     void workflowStore.loadWorkflows()
   }
 
+  /**
+   * Reset the stores loaded flag so that loadAuthenticatedStores()
+   * can be called again after login.
+   */
+  function resetStoresLoaded() {
+    storesLoaded = false
+  }
+
   async function startStoreBootstrap() {
     const userStore = useUserStore()
     await userStore.initialize()
@@ -47,6 +55,8 @@ export const useBootstrapStore = defineStore('bootstrap', () => {
   return {
     isI18nReady,
     i18nError,
-    startStoreBootstrap
+    startStoreBootstrap,
+    loadAuthenticatedStores,
+    resetStoresLoaded
   }
 })

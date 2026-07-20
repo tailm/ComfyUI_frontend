@@ -115,9 +115,13 @@ import { useRouter } from 'vue-router'
 
 import Button from '@/components/ui/button/Button.vue'
 import { useUserStore } from '@/stores/userStore'
+import { useBootstrapStore } from '@/stores/bootstrapStore'
+import { useSettingStore } from '@/platform/settings/settingStore'
 import BaseViewTemplate from '@/views/templates/BaseViewTemplate.vue'
 
 const userStore = useUserStore()
+const bootstrapStore = useBootstrapStore()
+const settingStore = useSettingStore()
 const router = useRouter()
 
 const isLogin = ref(true)
@@ -187,6 +191,14 @@ const handleLogin = async () => {
         },
         body: JSON.stringify({ user_id: data.user_id })
       })
+
+      // Reset stores so they reload with the new user's data
+      settingStore.resetLoadState()
+      bootstrapStore.resetStoresLoaded()
+
+      // Re-initialize user store and load authenticated stores
+      await userStore.initialize()
+      bootstrapStore.loadAuthenticatedStores()
 
       // 跳转到主页
       await router.push('/')

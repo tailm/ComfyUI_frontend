@@ -243,7 +243,7 @@
       "auth/weak-password": "密码强度太弱。请使用至少6个字符的更强密码。",
       "auth/wrong-password": "您输入的密码不正确，请重试。",
       "generic": "登录时出现问题，请重试。",
-      "signupBlocked": "我们目前无法创建您的账户。请稍后再试。如果问题持续，请发送邮件至 support@comfy.org。"
+      "signupBlocked": "我们目前无法创建您的账户。请稍后再试。如果问题持续，请发送邮件至 363273196@qq.com。"
     },
     "login": {
       "andText": "和",
@@ -1834,7 +1834,8 @@
     "volume": "音量",
     "warning": "警告",
     "workflow": "工作流",
-    "you": "你"
+    "you": "你",
+    "notLoggedIn": "未登录"
   },
   "graphCanvasMenu": {
     "canvasMode": "画布模式",
