@@ -4494,5 +4494,32 @@
     "enterCaptcha": "请输入验证码",
     "login": "登录",
     "clickToRefresh": "点击刷新"
+  },
+  "points": {
+    "title": "积分",
+    "currentBalance": "当前余额",
+    "totalEarned": "累计获取",
+    "totalConsumed": "累计消耗",
+    "filterAll": "全部",
+    "filterEarned": "获取",
+    "filterConsumed": "消耗",
+    "typeEarned": "获取",
+    "typeConsumed": "消耗",
+    "typeInit": "初始化",
+    "typeRecharge": "充值",
+    "typeDeduct": "使用",
+    "typeDailyClaim": "每日领取",
+    "noRecords": "暂无积分记录",
+    "pleaseLogin": "请先登录",
+    "loadError": "加载失败，请重试",
+    "time": "时间",
+    "remark": "备注",
+    "amount": "金额",
+    "type": "类型",
+    "claimPoints": "获取积分",
+    "claimSuccess": "领取成功",
+    "claimSuccessMessage": "成功领取 {amount} 积分",
+    "claimFailed": "领取失败",
+    "claimFailedMessage": "领取积分失败，请稍后重试"
   }
 }

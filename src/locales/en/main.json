@@ -4512,5 +4512,32 @@
     "enterCaptcha": "Enter captcha",
     "login": "Login",
     "clickToRefresh": "Click to refresh"
+  },
+  "points": {
+    "title": "Points",
+    "currentBalance": "Current Balance",
+    "totalEarned": "Total Earned",
+    "totalConsumed": "Total Consumed",
+    "filterAll": "All",
+    "filterEarned": "Earned",
+    "filterConsumed": "Consumed",
+    "typeEarned": "Earned",
+    "typeConsumed": "Consumed",
+    "typeInit": "Initialization",
+    "typeRecharge": "Recharge",
+    "typeDeduct": "Usage",
+    "typeDailyClaim": "Daily Claim",
+    "noRecords": "No records",
+    "pleaseLogin": "Please login first",
+    "loadError": "Failed to load, please retry",
+    "time": "Time",
+    "remark": "Remark",
+    "amount": "Amount",
+    "type": "Type",
+    "claimPoints": "Get Points",
+    "claimSuccess": "Claim Successful",
+    "claimSuccessMessage": "Successfully claimed {amount} points",
+    "claimFailed": "Claim Failed",
+    "claimFailedMessage": "Failed to claim points, please try again later"
   }
 }

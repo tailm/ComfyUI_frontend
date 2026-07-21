@@ -61,9 +61,9 @@
         size="sm"
         class="text-base-foreground"
         data-testid="add-credits-button"
-        @click="handleTopUp"
+        @click="handleClaimPoints"
       >
-        {{ $t('subscription.addCredits') }}
+        {{ $t('points.claimPoints') }}
       </Button>
     </div>
 
@@ -83,11 +83,11 @@
       v-if="isActiveSubscription"
       class="flex cursor-pointer items-center gap-2 px-4 py-2 hover:bg-secondary-background-hover"
       data-testid="partner-nodes-menu-item"
-      @click="handleOpenPartnerNodesInfo"
+      @click="handleOpenPointsSettings"
     >
       <i class="icon-[lucide--tag] text-sm text-muted-foreground" />
       <span class="flex-1 text-sm text-base-foreground">{{
-        $t('subscription.partnerNodesCredits')
+        $t('points.title')
       }}</span>
     </div>
 
@@ -150,6 +150,7 @@
 <script setup lang="ts">
 import Divider from 'primevue/divider'
 import Skeleton from 'primevue/skeleton'
+import { useToast } from 'primevue/usetoast'
 import { computed, onMounted } from 'vue'
 import { useI18n } from 'vue-i18n'
 
@@ -173,6 +174,7 @@ const emit = defineEmits<{
 }>()
 
 const { buildDocsUrl, docsPaths } = useExternalLink()
+const toast = useToast()
 
 const { userDisplayName, userEmail, userPhotoUrl, handleSignOut } =
   useCurrentUser()
@@ -190,7 +192,7 @@ const {
 } = useBillingContext()
 const { formatTierName } = useWorkspaceTierLabel()
 const subscriptionDialog = useSubscriptionDialog()
-const { locale } = useI18n()
+const { t, locale } = useI18n()
 const {
   balance: pointsBalance,
   formattedBalance: pointsFormattedBalance,
@@ -242,12 +244,30 @@ const handleTopUp = () => {
   emit('close')
 }
 
-const handleOpenPartnerNodesInfo = () => {
-  window.open(
-    buildDocsUrl(docsPaths.partnerNodesPricing, { includeLocale: true }),
-    '_blank'
-  )
+const handleOpenPointsSettings = () => {
+  settingsDialog.show('credits')
   emit('close')
+}
+
+const handleClaimPoints = async () => {
+  try {
+    const { pointsApi } = await import('@/scripts/pointsApi')
+    const result = await pointsApi.claimDailyPoints()
+    toast.add({
+      severity: 'success',
+      summary: t('points.claimSuccess'),
+      detail: t('points.claimSuccessMessage', { amount: result.amount }),
+      life: 5000
+    })
+    await fetchPointsBalance()
+  } catch (e: any) {
+    toast.add({
+      severity: 'error',
+      summary: t('points.claimFailed'),
+      detail: e.message || t('points.claimFailedMessage'),
+      life: 5000
+    })
+  }
 }
 
 const handleUpgradeToAddCredits = () => {

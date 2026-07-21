@@ -127,7 +127,16 @@ export function useSettingUI(
     )
   }
 
-  const creditsPanel: SettingPanelItem | null = null
+  const creditsPanel: SettingPanelItem = {
+    node: {
+      key: 'credits',
+      label: 'Credits',
+      children: []
+    },
+    component: defineAsyncComponent(
+      () => import('@/components/dialog/content/setting/PointsPanel.vue')
+    )
+  }
 
   const subscriptionPanel: SettingPanelItem | null =
     !isCloud || !window.__CONFIG__?.subscription_required
@@ -245,7 +254,7 @@ export function useSettingUI(
         ? [subscriptionPanel]
         : []),
       ...(shouldShowSecretsPanel.value ? [secretsPanel] : [])
-    ].filter((panel) => panel !== null && panel.component)
+    ].filter((panel) => panel !== null)
   )
 
   /**
@@ -288,10 +297,7 @@ export function useSettingUI(
       label: 'Workspace',
       children: [
         ...(shouldShowWorkspacePanel.value ? [workspacePanel.node] : []),
-        ...(isLoggedIn.value &&
-        !(isCloud && window.__CONFIG__?.subscription_required)
-          ? [creditsPanel.node]
-          : [])
+        creditsPanel.node
       ].map(translateCategory)
     }),
     // General settings - Profile + all core settings + special panels
@@ -338,10 +344,7 @@ export function useSettingUI(
           ? [subscriptionPanel.node]
           : []),
         ...(shouldShowSecretsPanel.value ? [secretsPanel.node] : []),
-        ...(isLoggedIn.value &&
-        !(isCloud && window.__CONFIG__?.subscription_required)
-          ? [creditsPanel.node]
-          : [])
+        creditsPanel.node
       ].map(translateCategory)
     },
     // Normal settings stored in the settingStore
