@@ -273,7 +273,7 @@ const zUser = z.object({
   // `migrated` is only available in single-user mode.
   migrated: z.boolean().optional(),
   // `users` is only available in multi-user server mode.
-  users: z.array(z.object({ userId: z.string(), username: z.string() })).optional()
+  users: z.array(z.object({ id: z.number().optional(), userId: z.string(), username: z.string() })).optional()
 })
 const zUserData = z.array(z.array(z.string(), z.string()))
 const zUserDataFullInfo = z.object({

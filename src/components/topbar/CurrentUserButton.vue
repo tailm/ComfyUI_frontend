@@ -53,6 +53,7 @@
       <!-- Legacy mode: original popover -->
       <CurrentUserPopoverLegacy
         v-else-if="!teamWorkspacesEnabled"
+        ref="legacyPopoverContent"
         @close="closePopover"
       />
     </Popover>
@@ -121,6 +122,9 @@ const popover = ref<InstanceType<typeof Popover> | null>(null)
 const workspacePopoverContent = ref<{
   refreshBalance: () => void
 } | null>(null)
+const legacyPopoverContent = ref<{
+  refreshBalance: () => void
+} | null>(null)
 
 const closePopover = () => {
   popover.value?.hide()
@@ -128,6 +132,7 @@ const closePopover = () => {
 
 const onPopoverShow = () => {
   workspacePopoverContent.value?.refreshBalance()
+  legacyPopoverContent.value?.refreshBalance()
 }
 </script>
 

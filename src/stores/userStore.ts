@@ -5,6 +5,7 @@ import type { User as UserConfig } from '@/schemas/apiSchema'
 import { api } from '@/scripts/api'
 
 export interface User {
+  id?: number
   userId: string
   username: string
 }
@@ -29,7 +30,8 @@ export const useUserStore = defineStore('user', () => {
     () => !currentUserId.value && isMultiUserServer.value
   )
   const users = computed<User[]>(() =>
-    (userConfig.value?.users ?? []).map(({ userId, username }) => ({
+    (userConfig.value?.users ?? []).map(({ id, userId, username }: any) => ({
+      id,
       userId,
       username
     }))

@@ -57,7 +57,6 @@
     </div>
 
     <!-- Credits Section -->
-
     <div class="flex items-center gap-2 px-4 py-2">
       <i class="icon-[lucide--component] text-sm text-amber-400" />
       <Skeleton
@@ -229,6 +228,7 @@ import { useCurrentUser } from '@/composables/auth/useCurrentUser'
 
 import { useExternalLink } from '@/composables/useExternalLink'
 import { useBillingContext } from '@/composables/billing/useBillingContext'
+import { usePoints } from '@/composables/points/usePoints'
 import SubscribeButton from '@/platform/cloud/subscription/components/SubscribeButton.vue'
 import { useSubscriptionDialog } from '@/platform/cloud/subscription/composables/useSubscriptionDialog'
 import { isCloud } from '@/platform/distribution/types'
@@ -275,6 +275,13 @@ const {
   isLoading,
   fetchBalance
 } = useBillingContext()
+const {
+  balance: pointsBalance,
+  formattedBalance: pointsFormattedBalance,
+  isInsufficient: pointsIsInsufficient,
+  fetchBalance: fetchPointsBalance,
+  setBalance: setPointsBalance
+} = usePoints()
 
 const isCancelled = computed(() => subscription.value?.isCancelled ?? false)
 const subscriptionDialog = useSubscriptionDialog()
@@ -282,21 +289,8 @@ const subscriptionDialog = useSubscriptionDialog()
 const { locale } = useI18n()
 const isLoadingBalance = isLoading
 
-const displayedCredits = computed(() => {
-  if (initState.value !== 'ready') return ''
-
-  // API field is named _micros but contains cents (naming inconsistency)
-  const cents =
-    balance.value?.effectiveBalanceMicros ?? balance.value?.amountMicros ?? 0
-  return formatCreditsFromCents({
-    cents,
-    locale: locale.value,
-    numberOptions: {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2
-    }
-  })
-})
+// 使用本地积分余额
+const displayedCredits = pointsFormattedBalance
 
 const showPlansAndPricing = computed(
   () => permissions.value.canManageSubscription
@@ -371,6 +365,7 @@ const toggleWorkspaceSwitcher = () => {
 
 const refreshBalance = () => {
   void fetchBalance()
+  void fetchPointsBalance()
 }
 
 defineExpose({ refreshBalance })

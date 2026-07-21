@@ -159,6 +159,7 @@ import Button from '@/components/ui/button/Button.vue'
 import { useCurrentUser } from '@/composables/auth/useCurrentUser'
 import { useBillingContext } from '@/composables/billing/useBillingContext'
 import { useExternalLink } from '@/composables/useExternalLink'
+import { usePoints } from '@/composables/points/usePoints'
 import SubscribeButton from '@/platform/cloud/subscription/components/SubscribeButton.vue'
 import { useSubscriptionDialog } from '@/platform/cloud/subscription/composables/useSubscriptionDialog'
 import { isCloud } from '@/platform/distribution/types'
@@ -190,23 +191,20 @@ const {
 const { formatTierName } = useWorkspaceTierLabel()
 const subscriptionDialog = useSubscriptionDialog()
 const { locale } = useI18n()
+const {
+  balance: pointsBalance,
+  formattedBalance: pointsFormattedBalance,
+  isInsufficient: pointsIsInsufficient,
+  fetchBalance: fetchPointsBalance,
+  setBalance: setPointsBalance
+} = usePoints()
 
 const subscriptionTierName = computed(() =>
   formatTierName(tier.value, subscription.value?.duration === 'ANNUAL')
 )
 
-const formattedBalance = computed(() => {
-  const cents =
-    balance.value?.effectiveBalanceMicros ?? balance.value?.amountMicros ?? 0
-  return formatCreditsFromCents({
-    cents,
-    locale: locale.value,
-    numberOptions: {
-      minimumFractionDigits: 0,
-      maximumFractionDigits: 2
-    }
-  })
-})
+// 使用本地积分余额
+const formattedBalance = pointsFormattedBalance
 
 const canUpgrade = computed(() => {
   const currentTier = tier.value
@@ -264,9 +262,18 @@ const handleLogout = async () => {
 
 const handleSubscribed = async () => {
   await fetchStatus()
+  await fetchPointsBalance()
+}
+
+const refreshBalance = () => {
+  void fetchBalance()
+  void fetchPointsBalance()
 }
 
 onMounted(() => {
   void fetchBalance()
+  void fetchPointsBalance()
 })
+
+defineExpose({ refreshBalance })
 </script>
