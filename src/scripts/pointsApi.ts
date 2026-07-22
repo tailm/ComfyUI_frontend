@@ -32,6 +32,26 @@ export interface RechargeOrder {
   createTime: string | null
 }
 
+export interface OrderStatus {
+  orderId: string
+  amount: number
+  points: number
+  paymentMethod: string
+  status: string
+  paymentTime: string | null
+  createTime: string | null
+}
+
+export interface OrderStatus {
+  orderId: string
+  amount: number
+  points: number
+  paymentMethod: string
+  status: string
+  paymentTime: string | null
+  createTime: string | null
+}
+
 export interface PointsStats {
   balance: number
   totalEarned: number
@@ -103,17 +123,26 @@ export class PointsApi {
   }
 
   async createRechargeOrder(
-    userId: string,
     amount: number,
     paymentMethod: 'alipay' | 'wechat'
   ): Promise<RechargeOrder> {
     const res = await api.fetchApi('/points/recharge/orders', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ userId, amount, paymentMethod })
+      body: JSON.stringify({ amount, paymentMethod })
     })
     if (res.status !== 200) {
-      throw new Error(`Failed to create recharge order: ${res.status}`)
+      const data = await res.json().catch(() => ({}))
+      throw new Error(data.error || `Failed to create recharge order: ${res.status}`)
+    }
+    return await res.json()
+  }
+
+  async getOrderStatus(orderId: string): Promise<OrderStatus> {
+    const res = await api.fetchApi(`/points/recharge/order-status?orderId=${encodeURIComponent(orderId)}`)
+    if (res.status !== 200) {
+      const data = await res.json().catch(() => ({}))
+      throw new Error(data.error || `Failed to get order status: ${res.status}`)
     }
     return await res.json()
   }

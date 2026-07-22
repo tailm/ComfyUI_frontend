@@ -138,6 +138,17 @@ export function useSettingUI(
     )
   }
 
+  const rechargePanel: SettingPanelItem = {
+    node: {
+      key: 'recharge',
+      label: 'Recharge',
+      children: []
+    },
+    component: defineAsyncComponent(
+      () => import('@/components/dialog/content/setting/RechargePanel.vue')
+    )
+  }
+
   const subscriptionPanel: SettingPanelItem | null =
     !isCloud || !window.__CONFIG__?.subscription_required
       ? null
@@ -245,6 +256,7 @@ export function useSettingUI(
     [
       aboutPanel,
       creditsPanel,
+      rechargePanel,
       userPanel,
       ...(shouldShowWorkspacePanel.value ? [workspacePanel] : []),
       keybindingPanel,
@@ -297,7 +309,8 @@ export function useSettingUI(
       label: 'Workspace',
       children: [
         ...(shouldShowWorkspacePanel.value ? [workspacePanel.node] : []),
-        creditsPanel.node
+        creditsPanel.node,
+        rechargePanel.node
       ].map(translateCategory)
     }),
     // General settings - Profile + all core settings + special panels
@@ -344,7 +357,8 @@ export function useSettingUI(
           ? [subscriptionPanel.node]
           : []),
         ...(shouldShowSecretsPanel.value ? [secretsPanel.node] : []),
-        creditsPanel.node
+        creditsPanel.node,
+        rechargePanel.node
       ].map(translateCategory)
     },
     // Normal settings stored in the settingStore

@@ -82,6 +82,7 @@ export type SettingPanelType =
   | 'credits'
   | 'extension'
   | 'keybinding'
+  | 'recharge'
   | 'secrets'
   | 'server-config'
   | 'subscription'

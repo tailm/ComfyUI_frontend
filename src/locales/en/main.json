@@ -1567,7 +1567,8 @@
     "Other": "Other",
     "Secrets": "Secrets",
     "Node Library": "Node Library",
-    "PointCloud": "Point Cloud"
+    "PointCloud": "Point Cloud",
+    "Recharge": "Recharge"
   },
   "serverConfigItems": {
     "listen": {
@@ -2501,7 +2502,7 @@
     },
     "unified": {
       "message": "Credits have been unified",
-      "tooltip": "We've unified payments across Comfy. Everything now runs on Comfy Credits:\n- Partner Nodes (formerly API nodes)\n- Cloud workflows\n\nYour existing Partner node balance has been converted into credits."
+      "tooltip": "Points:\n- Points can be used to run tasks\n- Points can be obtained through purchase\n- Free points can be obtained daily"
     }
   },
   "billingOperation": {
@@ -2537,7 +2538,7 @@
     "expiresDate": "Expires {date}",
     "renewsOnDate": "Renews on {date}",
     "endsOnDate": "Ends on {date}",
-    "manageSubscription": "Manage subscription",
+    "manageSubscription": "Recharge",
     "manageBilling": "Manage billing",
     "changePlan": "Change plan",
     "cancelPlan": "Cancel plan",
@@ -2747,7 +2748,7 @@
     "partnerNodesCredits": "Partner nodes pricing",
     "partnerNodesPricingTable": "Partner Nodes pricing table",
     "plansAndPricing": "Plans & pricing",
-    "managePlan": "Manage plan",
+    "managePlan": "Recharge",
     "upgrade": "UPGRADE",
     "mostPopular": "Most popular",
     "currentPlan": "Current Plan",
@@ -2837,7 +2838,7 @@
   },
   "userSettings": {
     "title": "My Account Settings",
-    "accountSettings": "Account settings",
+    "accountSettings": "User",
     "workspaceSettings": "Workspace settings",
     "name": "Name",
     "email": "Email",
@@ -4539,5 +4540,24 @@
     "claimSuccessMessage": "Successfully claimed {amount} points",
     "claimFailed": "Claim Failed",
     "claimFailedMessage": "Failed to claim points, please try again later"
+  },
+  "recharge": {
+    "title": "Recharge",
+    "pleaseLogin": "Please login first",
+    "currentBalance": "Current Balance",
+    "pointsUnit": "Points",
+    "selectAmount": "Select Amount",
+    "selectPayment": "Select Payment Method",
+    "wechat": "WeChat Pay",
+    "alipay": "Alipay",
+    "payNow": "Pay Now",
+    "paymentHint": "Points will be credited automatically after payment. Contact support if you encounter any issues.",
+    "paymentTitle": "Payment Result",
+    "paymentProcessing": "Confirming payment result...",
+    "paymentSuccess": "Recharge Successful",
+    "paymentFailed": "Recharge Failed",
+    "paymentTimeout": "Payment confirmation timed out. Please check your points history later.",
+    "createOrderFailed": "Failed to create order",
+    "unknownError": "Unknown error"
   }
 }

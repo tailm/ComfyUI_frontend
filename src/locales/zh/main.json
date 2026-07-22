@@ -826,7 +826,7 @@
     },
     "unified": {
       "message": "积分已合并",
-      "tooltip": "我们统一了 Comfy 的支付方式。现在全部使用 Comfy 积分 :\n- 合作节点（API节点）\n- Cloud 工作流\n\n您现有的合作伙伴节点积分将自动转换为 Comfy 积分。"
+      "tooltip": "积分：\n- 积分可以用来运行任务\n- 可以通过购买获取积分\n- 可以每天获取免费积分"
     },
     "yourCreditBalance": "您的积分余额"
   },
@@ -3465,7 +3465,8 @@
     "VueNodes": "Nodes 2.0",
     "Window": "窗口",
     "Workflow": "工作流",
-    "Workspace": "工作区"
+    "Workspace": "工作区",
+    "Recharge": "充值"
   },
   "shape": {
     "CARD": "卡片",
@@ -3832,8 +3833,8 @@
     "invoiceHistory": "发票历史",
     "learnMore": "了解更多",
     "manageBilling": "管理账单",
-    "managePlan": "管理订阅",
-    "manageSubscription": "管理订阅",
+    "managePlan": "充值",
+    "manageSubscription": "充值",
     "maxDuration": {
       "creator": "30 分钟",
       "founder": "30 分钟",
@@ -4206,7 +4207,7 @@
     "selectUser": "选择用户"
   },
   "userSettings": {
-    "accountSettings": "用户设置",
+    "accountSettings": "用户",
     "email": "电子邮件",
     "name": "名称",
     "notSet": "未设置",
@@ -4521,5 +4522,24 @@
     "claimSuccessMessage": "成功领取 {amount} 积分",
     "claimFailed": "领取失败",
     "claimFailedMessage": "领取积分失败，请稍后重试"
+  },
+  "recharge": {
+    "title": "充值",
+    "pleaseLogin": "请先登录",
+    "currentBalance": "当前余额",
+    "pointsUnit": "积分",
+    "selectAmount": "选择充值金额",
+    "selectPayment": "选择支付方式",
+    "wechat": "微信支付",
+    "alipay": "支付宝",
+    "payNow": "立即支付",
+    "paymentHint": "支付完成后积分将自动到账，如遇问题请联系客服",
+    "paymentTitle": "支付结果",
+    "paymentProcessing": "正在确认支付结果...",
+    "paymentSuccess": "充值成功",
+    "paymentFailed": "充值失败",
+    "paymentTimeout": "支付确认超时，请稍后在积分记录中查看",
+    "createOrderFailed": "创建订单失败",
+    "unknownError": "未知错误"
   }
 }

@@ -229,12 +229,7 @@ const handleOpenPlansAndPricing = () => {
 }
 
 const handleOpenPlanAndCreditsSettings = () => {
-  if (isCloud) {
-    settingsDialog.show('subscription')
-  } else {
-    settingsDialog.show('credits')
-  }
-
+  settingsDialog.show('recharge')
   emit('close')
 }
 
